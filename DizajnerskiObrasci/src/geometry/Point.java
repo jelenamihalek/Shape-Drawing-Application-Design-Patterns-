@@ -88,7 +88,7 @@ public class Point extends Shape {
 	public void moveBy(int x, int y) {
 		// TODO Auto-generated method stub
 		this.x=this.x+x;
-		this.y=y;
+		this.y=this.y+y;
 		
 		
 	}
