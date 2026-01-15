@@ -21,6 +21,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 
 public class DlgRectangle extends JDialog {
+	
 	private JTextField txtX;
 	private JTextField txtY;
 	private JTextField txtHeight;
@@ -28,124 +29,137 @@ public class DlgRectangle extends JDialog {
 	
 	private Rectangle rectangle = null;
 	private Color edgeColor = null, innerColor = null;
+	
+	private JButton btnOk;
+    private JButton btnCancel;
+    private JButton btnEdgeColor;
+    private JButton btnInnerColor;
 
 	public DlgRectangle() {
-		setResizable(false);
-		setTitle("IT 1-2020 Mina Marusic");
-		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-		setModal(true);
-		setBounds(100, 100, 300, 210);
-		setLocationRelativeTo(null);
-		getContentPane().setLayout(new BorderLayout(0, 0));
-		{
-			JPanel pnlCenter = new JPanel();
-			getContentPane().add(pnlCenter, BorderLayout.CENTER);
-			pnlCenter.setLayout(new GridLayout(5, 2, 0, 0));
-			{
-				JLabel lblX = new JLabel("X kordinate", SwingConstants.CENTER);
-				pnlCenter.add(lblX);
-			}
-			{
-				txtX = new JTextField();
-				pnlCenter.add(txtX);
-				txtX.setColumns(10);
-			}
-			{
-				JLabel lblY = new JLabel("Y kordinate");
-				lblY.setHorizontalAlignment(SwingConstants.CENTER);
-				pnlCenter.add(lblY);
-			}
-			{
-				txtY = new JTextField();
-				pnlCenter.add(txtY);
-				txtY.setColumns(10);
-			}
-			{
-				JLabel lblHeight = new JLabel("Visina");
-				lblHeight.setHorizontalAlignment(SwingConstants.CENTER);
-				pnlCenter.add(lblHeight);
-			}
-			{
-				txtHeight = new JTextField();
-				pnlCenter.add(txtHeight);
-				txtHeight.setColumns(10);
-			}
-			{
-				JLabel lblWidth = new JLabel("Sirina");
-				lblWidth.setHorizontalAlignment(SwingConstants.CENTER);
-				pnlCenter.add(lblWidth);
-			}
-			{
-				txtWidth = new JTextField();
-				pnlCenter.add(txtWidth);
-				txtWidth.setColumns(10);
-			}
-			{
-				JButton btnEdgeColor = new JButton("Edge color");
-				btnEdgeColor.setHorizontalAlignment(SwingConstants.CENTER);
-				btnEdgeColor.addActionListener(new ActionListener() {
-					@Override
-					public void actionPerformed(ActionEvent e) {
-						edgeColor = JColorChooser.showDialog(null, "Izaberite boju ivice:", edgeColor);
-						if (edgeColor == null)
-							edgeColor = Color.BLACK;
-					}
-				});
-				pnlCenter.add(btnEdgeColor);
-			}
-			{
-				JButton btnInnerColor = new JButton("Inner color");
-				btnInnerColor.setHorizontalAlignment(SwingConstants.CENTER);
-				btnInnerColor.addActionListener(new ActionListener() {
-					@Override
-					public void actionPerformed(ActionEvent e) {
-						innerColor = JColorChooser.showDialog(null, "Izaberite boju unutrasnjosti", innerColor);
-						if (innerColor == null) innerColor = Color.WHITE;
-					}
-				});
-				pnlCenter.add(btnInnerColor);
-			}
-		}
-		{
-			JPanel pnlSouth = new JPanel();
-			getContentPane().add(pnlSouth, BorderLayout.SOUTH);
-			pnlSouth.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 5));
-			{
-				JButton btnOk = new JButton("OK");
-				btnOk.addActionListener(new ActionListener() {
-					public void actionPerformed(ActionEvent arg0) {
-						try {
-							int newX = Integer.parseInt(txtX.getText());
-							int newY = Integer.parseInt(txtY.getText());
-							int newHeight = Integer.parseInt(txtHeight.getText());
-							int newWidth = Integer.parseInt(txtWidth.getText());
+        initializeDialog();
+        initializeComponents();
+        layoutComponents();
+        initializeActions();
+    }
 
-							if(newX < 0 || newY < 0 || newHeight < 1 || newWidth < 1) {
-								JOptionPane.showMessageDialog(null, "Uneli ste pogresnu podatke!", "Error!", JOptionPane.ERROR_MESSAGE);
-								return;
-							}
-							
-							rectangle = new Rectangle(new Point(newX, newY), newWidth, newHeight,false, edgeColor, innerColor);
-							dispose();
-						} catch (Exception ex) {
-							JOptionPane.showMessageDialog(null, "Uneli ste pogresne podatke!", "Error!", JOptionPane.ERROR_MESSAGE);
-						}
-					}
-				});
-				pnlSouth.add(btnOk);
-			}
-			{
-				JButton btnExit = new JButton("EXIT");
-				btnExit.addActionListener(new ActionListener() {
-					public void actionPerformed(ActionEvent e) {
-						dispose();
-					}
-				});
-				pnlSouth.add(btnExit);
-			}
-		}
-	}        
+    private void initializeDialog() {
+        setTitle("IT 1-2020 Mina Marusic");
+        setModal(true);
+        setResizable(false);
+        setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        setBounds(100, 100, 300, 210);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+    }
 
+    private void initializeComponents() {
+        txtX = new JTextField(10);
+        txtY = new JTextField(10);
+        txtWidth = new JTextField(10);
+        txtHeight = new JTextField(10);
+
+        btnOk = new JButton("OK");
+        btnCancel = new JButton("EXIT");
+        btnEdgeColor = new JButton("Edge color");
+        btnInnerColor = new JButton("Inner color");
+    }
+
+    private void layoutComponents() {
+        JPanel pnlCenter = new JPanel(new java.awt.GridLayout(5, 2));
+        add(pnlCenter, BorderLayout.CENTER);
+
+        pnlCenter.add(new JLabel("X koordinata", SwingConstants.CENTER));
+        pnlCenter.add(txtX);
+
+        pnlCenter.add(new JLabel("Y koordinata", SwingConstants.CENTER));
+        pnlCenter.add(txtY);
+
+        pnlCenter.add(new JLabel("Širina", SwingConstants.CENTER));
+        pnlCenter.add(txtWidth);
+
+        pnlCenter.add(new JLabel("Visina", SwingConstants.CENTER));
+        pnlCenter.add(txtHeight);
+
+        pnlCenter.add(btnEdgeColor);
+        pnlCenter.add(btnInnerColor);
+
+        JPanel pnlSouth = new JPanel(new FlowLayout());
+        pnlSouth.add(btnOk);
+        pnlSouth.add(btnCancel);
+
+        add(pnlSouth, BorderLayout.SOUTH);
+    }
+
+    private void initializeActions() {
+        btnEdgeColor.addActionListener(e -> chooseEdgeColor());
+        btnInnerColor.addActionListener(e -> chooseInnerColor());
+
+        btnOk.addActionListener(e -> {
+            confirmForTest();
+            if (rectangle != null) {
+                dispose();
+            } else {
+                showError("Uneli ste pogrešne podatke!");
+            }
+        });
+
+        btnCancel.addActionListener(e -> dispose());
+    }
+
+    void confirmForTest() {
+        try {
+            int x = Integer.parseInt(txtX.getText());
+            int y = Integer.parseInt(txtY.getText());
+            int width = Integer.parseInt(txtWidth.getText());
+            int height = Integer.parseInt(txtHeight.getText());
+
+            if (!isInputValid(x, y, width, height)) {
+                rectangle = null;
+                return;
+            }
+
+            if (edgeColor == null) {
+                edgeColor = Color.BLACK;
+            }
+            if (innerColor == null) {
+                innerColor = Color.WHITE;
+            }
+
+            rectangle = new Rectangle(
+                    new Point(x, y),
+                    width,
+                    height,
+                    false,
+                    edgeColor,
+                    innerColor
+            );
+
+        } catch (NumberFormatException e) {
+            rectangle = null;
+        }
+    }
+
+    private boolean isInputValid(int x, int y, int width, int height) {
+        return x >= 0 && y >= 0 && width > 0 && height > 0;
+    }
+
+    private void chooseEdgeColor() {
+        edgeColor = JColorChooser.showDialog(this, "Izaberite boju ivice", edgeColor);
+        if (edgeColor == null) {
+            edgeColor = Color.BLACK;
+        }
+    }
+
+    private void chooseInnerColor() {
+        innerColor = JColorChooser.showDialog(this, "Izaberite boju unutrašnjosti", innerColor);
+        if (innerColor == null) {
+            innerColor = Color.WHITE;
+        }
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Greška", JOptionPane.ERROR_MESSAGE);
+    }
 	public Rectangle getRectangle() {
 		return rectangle;
 	}
@@ -167,5 +181,37 @@ public class DlgRectangle extends JDialog {
 		txtWidth.setText("" + rect.getWidth());
 		edgeColor = rect.getColor();
 		innerColor = rect.getInnerColor();
+	}
+
+	public JTextField getTxtX() {
+		return txtX;
+	}
+
+	public void setTxtX(JTextField txtX) {
+		this.txtX = txtX;
+	}
+
+	public JTextField getTxtY() {
+		return txtY;
+	}
+
+	public void setTxtY(JTextField txtY) {
+		this.txtY = txtY;
+	}
+
+	public JTextField getTxtHeight() {
+		return txtHeight;
+	}
+
+	public void setTxtHeight(JTextField txtHeight) {
+		this.txtHeight = txtHeight;
+	}
+
+	public JTextField getTxtWidth() {
+		return txtWidth;
+	}
+
+	public void setTxtWidth(JTextField txtWidth) {
+		this.txtWidth = txtWidth;
 	}
 }

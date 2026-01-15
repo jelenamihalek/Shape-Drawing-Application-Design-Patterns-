@@ -3,13 +3,12 @@ import java.awt.Color;
 import java.awt.Graphics;
 
 public class Rectangle extends SurfaceShape {
+	
 	private Point upperLeftPoint;
 	private int width;
 	private int height;
 	
-	public Rectangle() {
-		
-	}
+	public Rectangle() {}
 	
 	public Rectangle(Point upperLeftPoint, int width, int height) {
 		this.upperLeftPoint = upperLeftPoint;
@@ -47,13 +46,23 @@ public class Rectangle extends SurfaceShape {
 	@Override
 	public void fill(Graphics g) {
 		g.setColor(getInnerColor());
-		g.fillRect(this.upperLeftPoint.getX() + 1, this.upperLeftPoint.getY() + 1, this.width-1, this.height-1);
+		g.fillRect(
+				this.upperLeftPoint.getX() + 1,
+				this.upperLeftPoint.getY() + 1, 
+				this.width-1, 
+				this.height-1
+			);
 		
 	}
 	@Override
 	public void draw(Graphics g) {
 		g.setColor(getColor());
-		g.drawRect(this.upperLeftPoint.getX(), this.upperLeftPoint.getY(), this.width, this.height);
+		g.drawRect(
+				this.upperLeftPoint.getX(), 
+				this.upperLeftPoint.getY(), 
+				this.width, 
+				this.height
+		);
 		this.fill(g);
 
 		if(isSelected()) {
@@ -127,14 +136,18 @@ public class Rectangle extends SurfaceShape {
 	}
 	
 	public String toString() {
-		return String.format("%d,%d,%d,%d,%d,%d", upperLeftPoint.getX(), upperLeftPoint.getY(),width, height, getColor().getRGB(),getInnerColor().getRGB());
+		return String.format(
+				"%d,%d,%d,%d,%d,%d",
+				upperLeftPoint.getX(), 
+				upperLeftPoint.getY(),
+				width, 
+				height,
+				getColor().getRGB(),
+				getInnerColor().getRGB());
 	}
 
 	@Override
-	public void moveTo(int x, int y) {
-		// TODO Auto-generated method stub
-		
-	}
+	public void moveTo(int x, int y) {}
 	
 	public Shape cloneIt() {
 		Rectangle rect = new Rectangle();

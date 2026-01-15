@@ -9,9 +9,7 @@ public abstract class Shape implements Moveable, Serializable, Comparable<Object
 	private boolean selected;
 	private Color color;
 	
-	public Shape() {
-		
-	}
+	public Shape() {}
 	
 	public Shape(Color color) {
 		this.color = color;
@@ -23,7 +21,9 @@ public abstract class Shape implements Moveable, Serializable, Comparable<Object
 	}
 	
 	public abstract boolean contains(int x, int y);
+	
 	public abstract void draw(Graphics g);
+	
 	public abstract Shape cloneIt();
 	
 	public boolean isSelected() {
@@ -38,6 +38,4 @@ public abstract class Shape implements Moveable, Serializable, Comparable<Object
 	public void setColor(Color color) {
 		this.color = color;
 	}
-	
-	
 }

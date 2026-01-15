@@ -23,6 +23,7 @@ import javax.swing.GroupLayout.Alignment;
 import javax.swing.LayoutStyle.ComponentPlacement;
 
 public class DlgPoint extends JDialog {
+	
 	private JTextField txtX;
 	private JTextField txtY;
 	
@@ -33,106 +34,132 @@ public class DlgPoint extends JDialog {
 	private JButton btnEdgeColor;
 	
 	public DlgPoint() {
-		setResizable(false);
-		setTitle("IT 1/2020 Mina Marusic");
-		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-		setModal(true);
-		setBounds(100, 100, 300, 171);
-		setLocationRelativeTo(null);
-		getContentPane().setLayout(new BorderLayout(0, 0));
-		{
-			JPanel pnlTop = new JPanel();
-			getContentPane().add(pnlTop, BorderLayout.CENTER);
-			{
-				lblX = new JLabel("X kordinate", SwingConstants.CENTER);
-			}
-			{
-				txtX = new JTextField();
-				txtX.setColumns(10);
-			}
-			{
-				lblY = new JLabel("Y kordinate");
-				lblY.setHorizontalAlignment(SwingConstants.CENTER);
-			}
-			{
-				txtY = new JTextField();
-				txtY.setColumns(10);
-			}
-			{
-				btnEdgeColor = new JButton("Izaberite boju");
-				btnEdgeColor.setHorizontalAlignment(SwingConstants.CENTER);
-				btnEdgeColor.addActionListener(new ActionListener() {
-					@Override
-					public void actionPerformed(ActionEvent e) {
-						edgeColor = JColorChooser.showDialog(null, "Izaberite boju ivice", edgeColor);
-						if (edgeColor == null) edgeColor = Color.BLACK;
-					}
-				});
-			}
-			GroupLayout gl_pnlTop = new GroupLayout(pnlTop);
-			gl_pnlTop.setHorizontalGroup(
-				gl_pnlTop.createParallelGroup(Alignment.TRAILING)
-					.addGroup(gl_pnlTop.createSequentialGroup()
-						.addComponent(lblX, GroupLayout.PREFERRED_SIZE, 147, GroupLayout.PREFERRED_SIZE)
-						.addComponent(txtX, GroupLayout.PREFERRED_SIZE, 147, GroupLayout.PREFERRED_SIZE))
-					.addGroup(gl_pnlTop.createSequentialGroup()
-						.addComponent(lblY, GroupLayout.PREFERRED_SIZE, 147, GroupLayout.PREFERRED_SIZE)
-						.addComponent(txtY, GroupLayout.PREFERRED_SIZE, 147, GroupLayout.PREFERRED_SIZE))
-					.addGroup(gl_pnlTop.createSequentialGroup()
-						.addComponent(btnEdgeColor, GroupLayout.PREFERRED_SIZE, 147, GroupLayout.PREFERRED_SIZE)
-						.addGap(70))
-			);
-			gl_pnlTop.setVerticalGroup(
-				gl_pnlTop.createParallelGroup(Alignment.LEADING)
-					.addGroup(gl_pnlTop.createSequentialGroup()
-						.addGroup(gl_pnlTop.createParallelGroup(Alignment.LEADING)
-							.addComponent(lblX, GroupLayout.PREFERRED_SIZE, 29, GroupLayout.PREFERRED_SIZE)
-							.addComponent(txtX, GroupLayout.PREFERRED_SIZE, 29, GroupLayout.PREFERRED_SIZE))
-						.addGroup(gl_pnlTop.createParallelGroup(Alignment.LEADING)
-							.addComponent(lblY, GroupLayout.PREFERRED_SIZE, 29, GroupLayout.PREFERRED_SIZE)
-							.addComponent(txtY, GroupLayout.PREFERRED_SIZE, 29, GroupLayout.PREFERRED_SIZE))
-						.addPreferredGap(ComponentPlacement.RELATED)
-						.addComponent(btnEdgeColor, GroupLayout.PREFERRED_SIZE, 29, GroupLayout.PREFERRED_SIZE)
-						.addContainerGap(16, Short.MAX_VALUE))
-			);
-			pnlTop.setLayout(gl_pnlTop);
-		}
-		{
-			JPanel pnlBottom = new JPanel();
-			getContentPane().add(pnlBottom, BorderLayout.SOUTH);
-			pnlBottom.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 5));
-			{
-				JButton btnOk = new JButton("OK");
-				btnOk.addActionListener(new ActionListener() {
-					public void actionPerformed(ActionEvent arg0) {
-						try {
-							int newX = Integer.parseInt(txtX.getText());
-							int newY = Integer.parseInt(txtY.getText());
+        initializeDialog();
+        initializeComponents();
+        layoutComponents();
+        initializeActions();
+    }
 
-							if(newX < 0 || newY < 0) {
-								JOptionPane.showMessageDialog(null, "Uneli ste pogresne podatke!", "Greska!", JOptionPane.ERROR_MESSAGE);
-								return;
-							}
-							point = new Point(newX, newY,false, edgeColor);
-							dispose();
-						} catch (Exception ex) {
-							JOptionPane.showMessageDialog(null, "Uneli ste pogresne podatke!", "Greska!", JOptionPane.ERROR_MESSAGE);
-						}
-					}
-				});
-				pnlBottom.add(btnOk);
-			}
-			{
-				JButton btnNotOk = new JButton("EXIT");
-				btnNotOk.addActionListener(new ActionListener() {
-					public void actionPerformed(ActionEvent e) {
-						dispose();
-					}
-				});
-				pnlBottom.add(btnNotOk);
-			}
-		}
-	}
+    private void initializeDialog() {
+        setTitle("IT 1/2020 Mina Marusic");
+        setModal(true);
+        setResizable(false);
+        setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        setBounds(100, 100, 300, 170);
+        setLocationRelativeTo(null);
+        getContentPane().setLayout(new BorderLayout());
+    }
+
+    private void initializeComponents() {
+        lblX = new JLabel("X koordinata", SwingConstants.CENTER);
+        lblY = new JLabel("Y koordinata", SwingConstants.CENTER);
+
+        txtX = new JTextField(10);
+        txtY = new JTextField(10);
+
+        btnEdgeColor = new JButton("Izaberite boju");
+    }
+
+    private void layoutComponents() {
+        JPanel pnlCenter = new JPanel();
+        getContentPane().add(pnlCenter, BorderLayout.CENTER);
+
+        GroupLayout layout = new GroupLayout(pnlCenter);
+        pnlCenter.setLayout(layout);
+
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(Alignment.LEADING)
+                .addGroup(layout.createSequentialGroup()
+                    .addComponent(lblX, 140, 140, 140)
+                    .addComponent(txtX))
+                .addGroup(layout.createSequentialGroup()
+                    .addComponent(lblY, 140, 140, 140)
+                    .addComponent(txtY))
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(80)
+                    .addComponent(btnEdgeColor))
+        );
+
+        layout.setVerticalGroup(
+            layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(Alignment.BASELINE)
+                    .addComponent(lblX)
+                    .addComponent(txtX))
+                .addGroup(layout.createParallelGroup(Alignment.BASELINE)
+                    .addComponent(lblY)
+                    .addComponent(txtY))
+                .addPreferredGap(ComponentPlacement.UNRELATED)
+                .addComponent(btnEdgeColor)
+        );
+
+        JPanel pnlSouth = new JPanel(new FlowLayout());
+        getContentPane().add(pnlSouth, BorderLayout.SOUTH);
+
+        JButton btnOk = new JButton("OK");
+        JButton btnCancel = new JButton("Cancel");
+
+        pnlSouth.add(btnOk);
+        pnlSouth.add(btnCancel);
+
+        btnOk.addActionListener(e -> onConfirm());
+        btnCancel.addActionListener(e -> dispose());
+    }
+
+    private void initializeActions() {
+        btnEdgeColor.addActionListener(e -> chooseEdgeColor());
+    }
+
+    private void chooseEdgeColor() {
+        edgeColor = JColorChooser.showDialog(
+                this,
+                "Izaberite boju ivice",
+                edgeColor
+        );
+
+        if (edgeColor == null) {
+            edgeColor = Color.BLACK;
+        }
+    }
+
+    private void onConfirm() {
+        try {
+            int x = Integer.parseInt(txtX.getText());
+            int y = Integer.parseInt(txtY.getText());
+
+            if (!isInputValid(x, y)) {
+                showError("Uneli ste pogrešne podatke!");
+                return;
+            }
+
+            if (edgeColor == null) {
+                showError("Izaberite boju!");
+                return;
+            }
+
+            point = new Point(x, y, false, edgeColor);
+            dispose();
+
+        } catch (NumberFormatException e) {
+            showError("Unesite ispravne numeričke vrednosti!");
+        }
+    }
+
+    private boolean isInputValid(int x, int y) {
+        return x >= 0 && y >= 0;
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(
+                this,
+                message,
+                "Greška",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+
+    void confirmForTest() {
+        onConfirm();
+    }
 
 	public Point getPoint() {
 		return point;
@@ -146,4 +173,21 @@ public class DlgPoint extends JDialog {
 		txtY.setText("" + point.getY());
 		edgeColor = point.getColor();
 	}
+
+	public JTextField getTxtX() {
+		return txtX;
+	}
+
+	public void setTxtX(JTextField txtX) {
+		this.txtX = txtX;
+	}
+
+	public JTextField getTxtY() {
+		return txtY;
+	}
+
+	public void setTxtY(JTextField txtY) {
+		this.txtY = txtY;
+	}
+	
 }

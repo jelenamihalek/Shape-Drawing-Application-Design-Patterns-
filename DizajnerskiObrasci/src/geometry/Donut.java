@@ -1,6 +1,5 @@
 package geometry;
 
-
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.geom.Area;
@@ -11,18 +10,18 @@ public class Donut extends Circle{
 	
 	private int innerRadius;
 	
-	public Donut() {
-		
-	}
+	public Donut() {}
+	
 	public Donut(Point center,int radius,int innerRadius) {
-		
 		super(center,radius);
 		this.innerRadius=innerRadius;
 	}
+	
 	public Donut(Point center,int radius,int innerRadius,boolean selected) {
 		this(center,radius,innerRadius);
-				setSelected(selected);
+		setSelected(selected);
 	}
+	
 	public Donut(Point center, int radius, int innerRadius, boolean selected, Color color) {
 		this(center, radius, innerRadius, selected);
 		setColor(color);
@@ -38,25 +37,23 @@ public class Donut extends Circle{
 	}
 	
 	public boolean equals(Object obj) {
-		if (obj instanceof Donut) {
-			Donut pomocni = (Donut) obj;
-			if (getCenter().equals(pomocni.getCenter()) && getRadius() == pomocni.getRadius() && innerRadius == pomocni.innerRadius) {
-				return true;
-			} else {
-				return false;
-			}
-		} else {
-			return false;
-	}
+		if (!(obj instanceof Donut)) {
+            return false;
+        }
+        Donut other = (Donut) obj;
+        return getCenter().equals(other.getCenter())
+                && getRadius() == other.getRadius()
+                && innerRadius == other.innerRadius;
 	}
 	
 	public boolean contains(int x,int y) {
-		double dFromCenter=getCenter().distance(x, y);
-		return super.contains(x,y) && dFromCenter > innerRadius;
+		double distance=getCenter().distance(x, y);
+		return super.contains(x,y) && distance > innerRadius;
 	}
+	
 	public boolean contains(Point p) {
-		double dFromCenter=getCenter().distance(p.getX(),p.getY());
-		return super.contains(p.getX(),p.getY()) && dFromCenter > innerRadius;
+		double distance=getCenter().distance(p.getX(),p.getY());
+		return super.contains(p.getX(),p.getY()) && distance > innerRadius;
 	}
 	
 	public void draw(Graphics g) {
@@ -83,21 +80,20 @@ public class Donut extends Circle{
 	
 	public Ellipse2D getOutterCircle() {
 		return new Ellipse2D.Double(
-				getCenter().getX() - 
-				getRadius(), 
-				getCenter().getY() - 
-				getRadius(), 
-				getRadius() + getRadius(), 
-				getRadius() * 2);		
+				getCenter().getX() - getRadius(),
+                getCenter().getY() - getRadius(),
+                getRadius() * 2,
+                getRadius() * 2
+        );		
 	}
 	
 	public Ellipse2D getInnerCircle() {
 		return new Ellipse2D.Double(
-				getCenter().getX() - 
-				innerRadius, 
+				getCenter().getX() - innerRadius, 
 				getCenter().getY() - innerRadius, 
-				innerRadius + innerRadius, 
-				innerRadius + innerRadius);
+				innerRadius * 2, 
+				innerRadius * 2
+		);
 	}
 	
 	public int compareTo(Object o) {
@@ -106,6 +102,7 @@ public class Donut extends Circle{
 		}
 		return 0;
 	}
+	
 	public int getInnerRadius() {
 		return innerRadius;
 	}
@@ -115,26 +112,23 @@ public class Donut extends Circle{
 	}
 
 	public String toString() {
-		return String.format("%d,%d,%d,%d,%d,%d", center.getX(), center.getY(),getRadius(),innerRadius, getColor().getRGB(),getInnerColor().getRGB());
+		return String.format(
+				"%d,%d,%d,%d,%d,%d", 
+				center.getX(), 
+				center.getY(),getRadius(),
+				innerRadius, 
+				getColor().getRGB(),
+				getInnerColor().getRGB());
 	}
 	
 	public Shape cloneIt() {
-		Donut donut = new Donut();
-		Point p1 = new Point();
-		p1.setX(center.getX());
-		p1.setY(center.getY());
-		donut.setCenter(p1);
-		
-		try {
-			donut.setRadius(getRadius());
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		
-		donut.setInnerRadius(getInnerRadius());
-		donut.setColor(getColor());
-		donut.setInnerColor(getInnerColor());
-		
-		return donut;
-	}
+		return new Donut(
+                new Point(getCenter().getX(), getCenter().getY()),
+                getRadius(),
+                innerRadius,
+                isSelected(),
+                getColor(),
+                getInnerColor()
+        );
+    }
 }
