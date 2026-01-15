@@ -30,7 +30,7 @@ class SaveTextualStrategyTest {
         }
     }
 
-   /* @Test
+    @Test
     void saveShouldWriteTextToFileAndReturnTrue() throws IOException {
         String content = "Hello clean code";
 
@@ -38,9 +38,9 @@ class SaveTextualStrategyTest {
 
         assertTrue(result);
 
-        String fileContent = Files.readString(tempFile.toPath());
+        String fileContent = new String(Files.readAllBytes(tempFile.toPath()));
         assertEquals(content, fileContent);
-    }*/
+    }
 
     @Test
     void saveShouldReturnFalseForInvalidPath() {
