@@ -21,7 +21,7 @@ public class UnselectCommand implements Command {
 		Iterator<Shape> it =shapes.iterator();
 		while(it.hasNext()) {
 			Shape shape=it.next();	
-			model.setUnselected(shape);
+			model.deselectShape(shape);
 		}
 	}
 
@@ -30,7 +30,7 @@ public class UnselectCommand implements Command {
 		Iterator<Shape> it =shapes.iterator();
 		while(it.hasNext()) {
 			Shape shape=it.next();	
-			model.setSelected(shape);
+			model.selectShape(shape);
 		}
 	}
 

@@ -6,40 +6,61 @@ import patterns.command.contract.Command;
 
 public class ShiftCommand implements Command {
 
-	private int index;
 	private int action;
 	private MvcModel model;
+	private int oldIndex;
+    private int newIndex;
+    private Shape shape;
+
+    
 	
-	public ShiftCommand(int index, MvcModel model, int action) {
-		this.index=index;
+	public ShiftCommand(Shape shape, MvcModel model, int action) {
+		this.shape=shape;
 		this.model=model;
 		this.action=action;
 	}
 	
 	@Override
 	public void execute() {
-		if (action == 1) {
-			model.rotatePositions(index, index + 1);
-		} else 	if (action == 2) {
-			model.rotatePositions(index, index -1);
-		} else 	if (action == 3) {
-			model.putOnPositionFrom(index, model.getShapes().size() - 1);
-		} else 	if (action == 4) {
-			model.putOnPositionFrom(index, 0);
-		}
+		oldIndex = model.getIndex(shape);
+	    int size = model.getShapes().size();
+
+	    if (oldIndex == -1) return;
+
+	    	switch (action) {
+	          	case 1: 
+	                if (oldIndex < size - 1) {
+	                    newIndex = oldIndex + 1;
+	                } else return;
+	                break;
+
+	          	case 2: 
+	                if (oldIndex > 0) {
+	                    newIndex = oldIndex - 1;
+	                } else return;
+	                break;
+
+	            case 3: 
+	                if (oldIndex < size - 1) {
+	                    newIndex = size - 1;
+	                } else return;
+	                break;
+
+	            case 4: 
+	                if (oldIndex > 0) {
+	                    newIndex = 0;
+	                } else return;
+	                break;
+
+	            default:
+	                return;
+	        }
+
+	        model.moveShape(oldIndex, newIndex);
 	}
 
 	@Override
 	public void unexecute() {
-		if (action == 1) {
-			model.rotatePositions(index, index + 1);
-		} else 	if (action == 2) {
-			model.rotatePositions(index, index -1);
-		} else 	if (action == 3) {
-			model.putOnPositionFrom(model.getShapes().size() - 1, index);
-		} else 	if (action == 4) {
-			model.putOnPositionFrom(0, index);
-		}
+		model.moveShape(newIndex, oldIndex);
 	}
-
 }

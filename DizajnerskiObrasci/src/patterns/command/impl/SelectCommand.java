@@ -16,12 +16,12 @@ public class SelectCommand implements Command {
 	
 	@Override
 	public void execute() {
-		model.setSelected(shape);
+		model.selectShape(shape);
 	}
 
 	@Override
 	public void unexecute() {
-		model.setUnselected(shape);
+		model.deselectShape(shape);
 	}
 
 }

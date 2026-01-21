@@ -2,11 +2,8 @@ package mvc;
 
 import java.awt.Color;
 import java.awt.Graphics;
-import java.util.ArrayList;
 import java.util.Iterator;
-
 import javax.swing.JPanel;
-
 import geometry.Shape;
 
 public class MvcView extends JPanel {

@@ -122,28 +122,44 @@ public class DlgPoint extends JDialog {
     }
 
     private void onConfirm() {
-        try {
-            int x = Integer.parseInt(txtX.getText());
-            int y = Integer.parseInt(txtY.getText());
-
-            if (!isInputValid(x, y)) {
-                showError("Uneli ste pogrešne podatke!");
-                return;
+    	try {
+            if (applyPointFromInput()) {
+                dispose();
             }
-
-            if (edgeColor == null) {
-                showError("Izaberite boju!");
-                return;
-            }
-
-            point = new Point(x, y, false, edgeColor);
-            dispose();
-
         } catch (NumberFormatException e) {
             showError("Unesite ispravne numeričke vrednosti!");
         }
     }
 
+    private boolean applyPointFromInput() {
+        int x = Integer.parseInt(txtX.getText());
+        int y = Integer.parseInt(txtY.getText());
+
+        if (!isInputValid(x, y)) {
+            showError("Uneli ste pogrešne podatke!");
+            return false;
+        }
+
+        if (edgeColor == null) {
+            showError("Izaberite boju!");
+            return false;
+        }
+
+        if (point == null) {
+            point = new Point(x, y, false, edgeColor);
+        } else {
+            point.setX(x);
+            point.setY(y);
+            point.setColor(edgeColor);
+        }
+
+        return true;
+    }
+    
+    void confirmForTest() {
+        onConfirm();
+    }
+    
     private boolean isInputValid(int x, int y) {
         return x >= 0 && y >= 0;
     }
@@ -155,10 +171,6 @@ public class DlgPoint extends JDialog {
                 "Greška",
                 JOptionPane.ERROR_MESSAGE
         );
-    }
-
-    void confirmForTest() {
-        onConfirm();
     }
 
 	public Point getPoint() {
@@ -189,5 +201,12 @@ public class DlgPoint extends JDialog {
 	public void setTxtY(JTextField txtY) {
 		this.txtY = txtY;
 	}
-	
+
+	public Color getEdgeColor() {
+		return edgeColor;
+	}
+
+	public void setEdgeColor(Color edgeColor) {
+		this.edgeColor = edgeColor;
+	}
 }

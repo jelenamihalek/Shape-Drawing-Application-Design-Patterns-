@@ -22,8 +22,8 @@ class DlgPointTest {
     void confirmWithValidInputShouldCreatePoint() {
         dialog.getTxtX().setText("10");
         dialog.getTxtY().setText("20");
+        dialog.setEdgeColor(Color.BLACK);
 
-        dialog.setPoint(new Point(0, 0, false, Color.BLACK)); // da bi boja bila postavljena
         dialog.confirmForTest();
 
         Point p = dialog.getPoint();
@@ -32,6 +32,27 @@ class DlgPointTest {
         assertEquals(10, p.getX());
         assertEquals(20, p.getY());
     }
+    
+    @Test
+    void confirmShouldEditExistingPoint() {
+        Point original = new Point(0, 0, false, Color.BLACK);
+        dialog.setPoint(original);
+
+        dialog.getTxtX().setText("5");
+        dialog.getTxtY().setText("7");
+        dialog.setEdgeColor(Color.RED);
+
+        dialog.confirmForTest();
+
+        Point result = dialog.getPoint();
+
+        assertNotNull(result);
+        assertEquals(5, result.getX());
+        assertEquals(7, result.getY());
+        assertEquals(Color.RED, result.getColor());
+    }
+
+
 
     @Test
     void confirmWithNegativeXShouldNotCreatePoint() {

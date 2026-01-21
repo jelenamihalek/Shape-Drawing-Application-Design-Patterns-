@@ -4,11 +4,8 @@ import java.awt.Color;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -65,227 +62,174 @@ public class MvcController implements Observable {
     	this.dataSaver = new DataSaver();
     }
     
-	public void mouseClicked(MouseEvent e) {
-		Point mouseClick = new Point(e.getX(), e.getY());
-		
-		if (frame.getTglbtnSelect().isSelected()) {
-			ArrayList<Shape> selectedShapes = new ArrayList<Shape>();
-			boolean shapeMatched = false;
-			for (int i = model.getShapes().size() - 1; i >= 0; i--) {
-				Shape shape = model.getShapes().get(i);
-				
-				if (shape.isSelected()) {
-					selectedShapes.add(shape);
-				}
-					
-				if(shape.contains(e.getX(), e.getY()))
-				{	
-					if(!shape.isSelected())
-					{
-						SelectCommand command=new SelectCommand(shape, model);
-						executeRegularCommand(command);
-						int nextLogNumber = frame.getLogContainer().getSize() + 1;
-						frame.getLogContainer().add(0, nextLogNumber + ". Selected shape " + shape.getClass().getSimpleName() + " on position " + model.getIndex(shape));
-					} else {
-						ArrayList<Shape> singleShapeList=new ArrayList<Shape>();
-						singleShapeList.add(shape);
-						UnselectCommand command=new UnselectCommand(singleShapeList, model);
-						executeRegularCommand(command);
-						int nextLogNumber = frame.getLogContainer().getSize() + 1;
-						frame.getLogContainer().add(0, nextLogNumber + ". Unselected shape "  + shape.getClass().getSimpleName() + " on position " + model.getIndex(shape));
-					}
-					shapeMatched = true;
-					break;
-				}
-			}
-			
-			if (shapeMatched == false) {
-				UnselectCommand command=new UnselectCommand(selectedShapes, model);
-				executeRegularCommand(command);
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				for (Shape selShape : selectedShapes) {
-					frame.getLogContainer().add(0, nextLogNumber + ". UnSelected shape " + selShape.getClass().getSimpleName() + " on position " + model.getIndex(selShape));
-				}
-			}
-			
-			frame.getView().repaint();
-			return;
-		}
-		
-		if (frame.getTglbtnPoint().isSelected()) {
-			DlgPoint dlgPoint = new DlgPoint();
-			dlgPoint.setPoint(mouseClick);
-			dlgPoint.setColors(frame.getEdgeColor());
-			dlgPoint.setVisible(true);
-			if(dlgPoint.getPoint() != null)  {
-				DrawCommand command = new DrawCommand(dlgPoint.getPoint(), model);
-				executeRegularCommand(command);
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				frame.getLogContainer().add(0, nextLogNumber + ". Draw point - " + dlgPoint.getPoint().toString());
-			}
-		} else if (frame.getTglbtnLine().isSelected()) {
-			if (lineWaitingForSecondPoint) {
-				Line line = new Line(lineFirstPoint, mouseClick,false, frame.getEdgeColor());
-				DrawCommand command = new DrawCommand(line, model);
-				executeRegularCommand(command);
-				lineWaitingForSecondPoint = false;
-				frame.getView().repaint();
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				frame.getLogContainer().add(0, nextLogNumber + ". Draw Line - " + line.toString());
-			}					
-			lineFirstPoint = mouseClick;
-			lineWaitingForSecondPoint = true;
-		} else if (frame.getTglbtnRectangle().isSelected()) {
-			DlgRectangle dlgRectangle = new DlgRectangle();
-			dlgRectangle.setPoint(mouseClick);
-			dlgRectangle.setColors(frame.getEdgeColor(), frame.getInnerColor());
-			dlgRectangle.setVisible(true);
-			
-			if(dlgRectangle.getRectangle() != null) {
-				DrawCommand command = new DrawCommand(dlgRectangle.getRectangle(), model);
-				executeRegularCommand(command);
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				frame.getLogContainer().add(0, nextLogNumber + ". Draw Rectangle - " + dlgRectangle.getRectangle().toString());
-			}
-		} else if (frame.getTglbtnCircle().isSelected()) {
-			DlgCircle dlgCircle = new DlgCircle();
-			dlgCircle.setPoint(mouseClick);
-			dlgCircle.setColors(frame.getEdgeColor(),frame.getInnerColor());
-			dlgCircle.setVisible(true);
-			
-			if(dlgCircle.getCircle() != null) {
-				DrawCommand command = new DrawCommand(dlgCircle.getCircle(), model);
-				executeRegularCommand(command);
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				frame.getLogContainer().add(0, nextLogNumber + ". Draw Circle - " + dlgCircle.getCircle().toString());
-			}
-		} else if (frame.getTglbtnDonut().isSelected()) {
-			DlgDonut dlgDonut = new DlgDonut();
-			dlgDonut.setPoint(mouseClick);
-			dlgDonut.setColors(frame.getEdgeColor(), frame.getInnerColor());
-			dlgDonut.setVisible(true);
-			
-			if(dlgDonut.getDonut() != null) {
-				DrawCommand command = new DrawCommand(dlgDonut.getDonut(), model);
-				executeRegularCommand(command);
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				frame.getLogContainer().add(0, nextLogNumber + ". Draw Donut - " + dlgDonut.getDonut().toString());
-			}
-		} else if (frame.getTglbtnHex().isSelected()) {
-			DlgHex dlgHex = new DlgHex();
-			dlgHex.setPoint(mouseClick);
-			dlgHex.setColors(frame.getEdgeColor(), frame.getInnerColor());
-			dlgHex.setVisible(true);
-			
-			if(dlgHex.getHexagon() != null) {
-				DrawCommand command = new DrawCommand(dlgHex.getHexagon(), model);
-				executeRegularCommand(command);
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				frame.getLogContainer().add(0, nextLogNumber + ". Draw Hexagon - " + dlgHex.getHexagon().toString());
-			}
-		}
-		
-		frame.getView().repaint();
-	}
-	
-	
-	public void setModel(MvcModel model) {
-		this.model = model;
-	}
-	public void setFrame(MvcFrame frame) {
-		this.frame = frame;
-	}
-	public void edit() {
-		int index = model.getSelected();
-		if (index == -1) return;
-		
-		Shape shape = model.getShape(index);
-		
-		if (shape instanceof Point) {
-			Point p = (Point)shape;
-			DlgPoint dlgPoint = new DlgPoint();
-			dlgPoint.setPoint((Point)shape);
-			dlgPoint.setVisible(true);
-			
-			if(dlgPoint.getPoint() != null) {
-				String beforeUpdateLog = p.toString();
-				EditCommand command=new EditCommand(p, dlgPoint.getPoint());
-				executeRegularCommand(command);
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				frame.getLogContainer().add(0, nextLogNumber + ". Edit Point - " + beforeUpdateLog + " - " + dlgPoint.getPoint().toString());
-			}
-		} else if (shape instanceof Line) {
-			Line l=(Line)shape;
-			DlgLine dlgLine = new DlgLine();
-			dlgLine.setLine((Line)shape);
-			dlgLine.setVisible(true);
-			
-			if(dlgLine.getLine() != null) {
-				String beforeUpdateLog = l.toString();
-				EditCommand command=new EditCommand(l, dlgLine.getLine());
-				executeRegularCommand(command);
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				frame.getLogContainer().add(0, nextLogNumber + ". Edit Line - " + beforeUpdateLog + " - " + dlgLine.getLine().toString());
-			}
-		} else if (shape instanceof Rectangle) {
-			Rectangle r=(Rectangle)shape;
-			DlgRectangle dlgRectangle = new DlgRectangle();
-			dlgRectangle.setRectangle((Rectangle)shape);
-			dlgRectangle.setVisible(true);
-			
-			if(dlgRectangle.getRectangle() != null) {
-				String beforeUpdateLog = r.toString();
-				EditCommand command=new EditCommand(r, dlgRectangle.getRectangle());
-				executeRegularCommand(command);
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				frame.getLogContainer().add(0, nextLogNumber + ". Edit Rectangle - " + beforeUpdateLog + " - " + dlgRectangle.getRectangle().toString());
-			}
-		
-		}else if (shape instanceof Donut) {
-			Donut c=(Donut)shape;
-				DlgDonut dlgDonut = new DlgDonut();
-				dlgDonut.setDonut((Donut)shape);
-				dlgDonut.setVisible(true);
-				
-				if(dlgDonut.getDonut() != null) {
-					String beforeUpdateLog = c.toString();
-					EditCommand command=new EditCommand(c, dlgDonut.getDonut());
-					executeRegularCommand(command);
-					int nextLogNumber = frame.getLogContainer().getSize() + 1;
-					frame.getLogContainer().add(0, nextLogNumber + ". Edit Donut - " + beforeUpdateLog + " - " + dlgDonut.getDonut().toString());
-				}
-		} else if (shape instanceof Circle) {
-			Circle c=(Circle)shape;
-			DlgCircle dlgCircle = new DlgCircle();
-			dlgCircle.setCircle((Circle)shape);
-			dlgCircle.setVisible(true);
-			
-			if(dlgCircle.getCircle() != null) {
-				String beforeUpdateLog = c.toString();
-				EditCommand command=new EditCommand(c, dlgCircle.getCircle());
-				executeRegularCommand(command);
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				frame.getLogContainer().add(0, nextLogNumber + ". Edit Circle - " + beforeUpdateLog + " - " + dlgCircle.getCircle().toString());
-			}
-		}  else if (shape instanceof HexagonAdapter) {
-			HexagonAdapter h=(HexagonAdapter)shape;
-			DlgHex dlgHexagon = new DlgHex();
-			dlgHexagon.setHexagon((HexagonAdapter)shape);
-			dlgHexagon.setVisible(true);
-			
-			if(dlgHexagon.getHexagon() != null) {
-				String beforeUpdateLog = h.toString();
-				EditCommand command=new EditCommand(h, dlgHexagon.getHexagon());
-				executeRegularCommand(command);
-				int nextLogNumber = frame.getLogContainer().getSize() + 1;
-				frame.getLogContainer().add(0, nextLogNumber + ". Edit Hexagon - " + beforeUpdateLog + " - " + dlgHexagon.getHexagon().toString());
-			}
-		} 
-		
-		frame.getView().repaint();
-	}
+    public void mouseClicked(MouseEvent e) {
+        Point click = new Point(e.getX(), e.getY());
 
+        if (frame.getTglbtnSelect().isSelected()) {
+            handleSelection(click);
+            frame.getView().repaint();
+            return;
+        }
 
+        handleDrawing(click);
+        frame.getView().repaint();
+    }
+    
+    private void handleSelection(Point click) {
+        List<Shape> previouslySelected = getSelectedShapes();
+        Shape hitShape = findTopMostShape(click);
+
+        if (hitShape != null) {
+            toggleSelection(hitShape);
+        } else {
+            unselectAll(previouslySelected);
+        }
+    }
+
+    private Shape findTopMostShape(Point click) {
+        for (int i = model.getShapes().size() - 1; i >= 0; i--) {
+            Shape shape = model.getShapes().get(i);
+            if (shape.contains(click.getX(), click.getY())) {
+                return shape;
+            }
+        }
+        return null;
+    }
+    
+    private List<Shape> getSelectedShapes() {
+        List<Shape> selected = new ArrayList<>();
+        for (Shape s : model.getShapes()) {
+            if (s.isSelected()) {
+                selected.add(s);
+            }
+        }
+        return selected;
+    }
+    
+    private void toggleSelection(Shape shape) {
+        if (!shape.isSelected()) {
+            executeRegularCommand(new SelectCommand(shape, model));
+            logSelect("Selected", shape);
+        } else {
+        	ArrayList<Shape> list = new ArrayList<>();
+        	list.add(shape);
+        	executeRegularCommand(new UnselectCommand(list, model));
+            logSelect("Unselected", shape);
+        }
+    }
+    
+    private void unselectAll(List<Shape> shapes) {
+        if (shapes.isEmpty()) return;
+
+        executeRegularCommand(new UnselectCommand(shapes, model));
+        for (Shape s : shapes) {
+            logSelect("UnSelected", s);
+        }
+    }
+    
+    private void logSelect(String action, Shape shape) {
+        int next = frame.getLogContainer().getSize() + 1;
+        frame.getLogContainer().add(
+            0,
+            next + ". " + action + " shape " +
+            shape.getClass().getSimpleName() +
+            " on position " + model.getIndex(shape)
+        );
+    }
+    
+    private void handleDrawing(Point click) {
+        if (frame.getTglbtnPoint().isSelected()) {
+            drawPoint(click);
+        } else if (frame.getTglbtnLine().isSelected()) {
+            drawLine(click);
+        } else if (frame.getTglbtnRectangle().isSelected()) {
+            drawRectangle(click);
+        } else if (frame.getTglbtnCircle().isSelected()) {
+            drawCircle(click);
+        } else if (frame.getTglbtnDonut().isSelected()) {
+            drawDonut(click);
+        } else if (frame.getTglbtnHex().isSelected()) {
+            drawHexagon(click);
+        }
+    }
+    
+    private void drawPoint(Point click) {
+        DlgPoint dlg = new DlgPoint();
+        dlg.setPoint(click);
+        dlg.setColors(frame.getEdgeColor());
+        dlg.setVisible(true);
+
+        if (dlg.getPoint() != null) {
+            executeRegularCommand(new DrawCommand(dlg.getPoint(), model));
+            logDraw("Draw point", dlg.getPoint());
+        }
+    }
+    
+    private void drawLine(Point click) {
+        if (lineWaitingForSecondPoint) {
+            Line line = new Line(lineFirstPoint, click, false, frame.getEdgeColor());
+            executeRegularCommand(new DrawCommand(line, model));
+            logDraw("Draw Line", line);
+            lineWaitingForSecondPoint = false;
+        } else {
+            lineFirstPoint = click;
+            lineWaitingForSecondPoint = true;
+        }
+    }
+    
+    private void drawRectangle(Point click) {
+        DlgRectangle dlg = new DlgRectangle();
+        dlg.setPoint(click);
+        dlg.setColors(frame.getEdgeColor(), frame.getInnerColor());
+        dlg.setVisible(true);
+
+        if (dlg.getRectangle() != null) {
+            executeRegularCommand(new DrawCommand(dlg.getRectangle(), model));
+            logDraw("Draw Rectangle", dlg.getRectangle());
+        }
+    }
+    
+    private void logDraw(String action, Object obj) {
+        int next = frame.getLogContainer().getSize() + 1;
+        frame.getLogContainer().add(0, next + ". " + action + " - " + obj);
+    }
+    
+    private void drawCircle(Point click) {
+        DlgCircle dlg = new DlgCircle();
+        dlg.setPoint(click);
+        dlg.setColors(frame.getEdgeColor(), frame.getInnerColor());
+        dlg.setVisible(true);
+
+        if (dlg.getCircle() != null) {
+            executeRegularCommand(new DrawCommand(dlg.getCircle(), model));
+            logDraw("Draw Circle", dlg.getCircle());
+        }
+    }
+    
+    private void drawDonut(Point click) {
+        DlgDonut dlg = new DlgDonut();
+        dlg.setPoint(click);
+        dlg.setColors(frame.getEdgeColor(), frame.getInnerColor());
+        dlg.setVisible(true);
+
+        if (dlg.getDonut() != null) {
+            executeRegularCommand(new DrawCommand(dlg.getDonut(), model));
+            logDraw("Draw Donut", dlg.getDonut());
+        }
+    }
+    
+    private void drawHexagon(Point click) {
+        DlgHex dlg = new DlgHex();
+        dlg.setPoint(click);
+        dlg.setColors(frame.getEdgeColor(), frame.getInnerColor());
+        dlg.setVisible(true);
+
+        if (dlg.getHexagon() != null) {
+            executeRegularCommand(new DrawCommand(dlg.getHexagon(), model));
+            logDraw("Draw Hexagon", dlg.getHexagon());
+        }
+    }
+	
 	public void delete() {
 		if (model.isEmpty()) return;
 		if (JOptionPane.showConfirmDialog(null, "Are you sure you want to proceed with this action?", "Confirmation", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == 0) {
@@ -303,61 +247,132 @@ public class MvcController implements Observable {
 			frame.getView().repaint();
 		}
 	}
+	
+	public void edit() {
+	    int index = model.getSelectedIndex();
+	    if (index == -1) return;
 
+	    Shape shape = model.getShape(index);
+
+	    if (shape instanceof Point) {
+	        editPoint((Point) shape);
+	    } else if (shape instanceof Line) {
+	        editLine((Line) shape);
+	    } else if (shape instanceof Rectangle) {
+	        editRectangle((Rectangle) shape);
+	    } else if (shape instanceof Donut) {
+	        editDonut((Donut) shape);
+	    }
+	    else if (shape instanceof Circle) {
+	        editCircle((Circle) shape);
+	    } else if (shape instanceof HexagonAdapter) {
+	        editHexagon((HexagonAdapter) shape);
+	    }
+
+	    frame.getView().repaint();
+	}
+	
+	void executeEdit(Shape original, Shape edited, String shapeName) {
+	    if (edited == null) return;
+
+	    String before = original.toString();
+	    EditCommand command = new EditCommand(original, edited);
+	    executeRegularCommand(command);
+
+	    int next = frame.getLogContainer().getSize() + 1;
+	    frame.getLogContainer().add(
+	        0,
+	        next + ". Edit " + shapeName + " - " + before + " - " + edited
+	    );
+	}
+	
+	private void editPoint(Point p) {
+	    DlgPoint dlg = new DlgPoint();
+	    dlg.setPoint(p);
+	    dlg.setVisible(true);
+
+	    executeEdit(p, dlg.getPoint(), "Point");
+	}
+	
+	private void editLine(Line l) {
+	    DlgLine dlg = new DlgLine();
+	    dlg.setLine(l);
+	    dlg.setVisible(true);
+
+	    executeEdit(l, dlg.getLine(), "Line");
+	}
+	
+	private void editRectangle(Rectangle r) {
+	    DlgRectangle dlg = new DlgRectangle();
+	    dlg.setRectangle(r);
+	    dlg.setVisible(true);
+
+	    executeEdit(r, dlg.getRectangle(), "Rectangle");
+	}
+	
+	private void editCircle(Circle c) {
+	    DlgCircle dlg = new DlgCircle();
+	    dlg.setCircle(c);
+	    dlg.setVisible(true);
+
+	    executeEdit(c, dlg.getCircle(), "Circle");
+	}
+	
+	private void editDonut(Donut d) {
+	    DlgDonut dlg = new DlgDonut();
+	    dlg.setDonut(d);
+	    dlg.setVisible(true);
+
+	    executeEdit(d, dlg.getDonut(), "Donut");
+	}
+	
+	private void editHexagon(HexagonAdapter h) {
+	    DlgHex dlg = new DlgHex();
+	    dlg.setHexagon(h);
+	    dlg.setVisible(true);
+
+	    executeEdit(h, dlg.getHexagon(), "Hexagon");
+	}
 
 	public void shiftUp() {
-		int index = model.getSelected();
-		if (index == -1) return;
-		
-		ShiftCommand command=new ShiftCommand(index, model, 1);
-		executeRegularCommand(command);
-		
-		int nextLogNumber = frame.getLogContainer().getSize() + 1;
-		frame.getLogContainer().add(0, nextLogNumber + ". Shift up from " +  String.valueOf(index));
-		
-		frame.getView().repaint();
-	}
+	    Shape selected = model.getSelectedShape();
+	    if (selected == null) return;
 
+	    executeRegularCommand(new ShiftCommand(selected, model, 1));
+	    log("Shift up");
+	    frame.getView().repaint();
+	}
 
 	public void shiftDown() {
-		int index = model.getSelected();
-		if (index == -1) return;
-		
-		ShiftCommand command=new ShiftCommand(index, model, 2);
-		executeRegularCommand(command);
-		
-		int nextLogNumber = frame.getLogContainer().getSize() + 1;
-		frame.getLogContainer().add(0, nextLogNumber + ". Shift down from " +  String.valueOf(index));
-		
-		frame.getView().repaint();
-	}
+	    Shape selected = model.getSelectedShape();
+	    if (selected == null) return;
 
+	    executeRegularCommand(new ShiftCommand(selected, model, 2));
+	    log("Shift down");
+	    frame.getView().repaint();
+	}
 
 	public void shiftTop() {
-		int index = model.getSelected();
-		if (index == -1) return;
-		
-		ShiftCommand command=new ShiftCommand(index, model, 3);
-		executeRegularCommand(command);
-		
-		int nextLogNumber = frame.getLogContainer().getSize() + 1;
-		frame.getLogContainer().add(0, nextLogNumber + ". Shift top from " +  String.valueOf(index));
-		
-		frame.getView().repaint();
+	    Shape selected = model.getSelectedShape();
+	    if (selected == null) return;
+
+	    executeRegularCommand(new ShiftCommand(selected, model, 3));
+	    log("Shift top");
+	    frame.getView().repaint();
 	}
 
-
 	public void shiftBottom() {
-		int index = model.getSelected();
-		if (index == -1) return;
-		
-		ShiftCommand command=new ShiftCommand(index, model, 4);
-		executeRegularCommand(command);
-		
-		int nextLogNumber = frame.getLogContainer().getSize() + 1;
-		frame.getLogContainer().add(0, nextLogNumber + ". Shift bottom from " +  String.valueOf(index));
-		
-		frame.getView().repaint();
+	    Shape selected = model.getSelectedShape();
+	    if (selected == null) return;
+
+	    executeRegularCommand(new ShiftCommand(selected, model, 4));
+	    log("Shift bottom");
+	    frame.getView().repaint();
+	}
+
+	private void log(String text) {
+	    int next = frame.getLogContainer().getSize() + 1;
+	    frame.getLogContainer().add(0, next + ". " + text);
 	}
 
 
@@ -380,7 +395,6 @@ public class MvcController implements Observable {
 				 JOptionPane.showMessageDialog(null, "Save successful");
 		}
 	}
-
 
 	public void readComplete() {
 		JFileChooser chooser = new JFileChooser(FileSystemView.getFileSystemView().getHomeDirectory());
@@ -439,11 +453,11 @@ public class MvcController implements Observable {
 		if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
 			try {
 
-				fileContent.clear();
+				getFileContent().clear();
 				
 		        try (Stream<String> stream = Files.lines(Paths.get(chooser.getSelectedFile().getAbsolutePath()))) {
 		            stream.forEach(x -> {
-		            	fileContent.add(x);
+		            	getFileContent().add(x);
 		            });
 		            stream.close();
 		        } catch (IOException e) {
@@ -469,210 +483,274 @@ public class MvcController implements Observable {
 		return Integer.parseInt(s);
 	}
 	
-
 	public void nextCommand() {
-		String row = fileContent.get(0);
-		Command command = null;;
-		if (row.toLowerCase().contains("draw point")) {
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[4].split(",");
-			Point p = new Point(toInt(characteristics[0]), toInt(characteristics[1]), false, new Color(toInt(characteristics[2])));
-			command = new DrawCommand(p, model);
-		} else if (row.toLowerCase().contains("draw line")) {
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[4].split(",");
-			Line l = new Line(new Point(toInt(characteristics[0]), toInt(characteristics[1])), new Point(toInt(characteristics[2]), toInt(characteristics[3])), false, new Color(toInt(characteristics[4])));
-			command = new DrawCommand(l, model);
-		} else if (row.toLowerCase().contains("draw rectangle")) {
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[4].split(",");
-			Rectangle r = new Rectangle(new Point(toInt(characteristics[0]), toInt(characteristics[1])), toInt(characteristics[2]), toInt(characteristics[3]), false, new Color(toInt(characteristics[4])), new Color(toInt(characteristics[5])));
-			command = new DrawCommand(r, model);
-		} else if (row.toLowerCase().contains("draw circle")) {
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[4].split(",");
-			Circle c = new Circle(new Point(toInt(characteristics[0]), toInt(characteristics[1])), toInt(characteristics[2]), false, new Color(toInt(characteristics[3])), new Color(toInt(characteristics[4])));
-			command = new DrawCommand(c, model);
-		} else if (row.toLowerCase().contains("draw donut")) {
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[4].split(",");
-			Donut d = new Donut(new Point(toInt(characteristics[0]), toInt(characteristics[1])), toInt(characteristics[2]), toInt(characteristics[3]), false, new Color(toInt(characteristics[4])), new Color(toInt(characteristics[5])));
-			command = new DrawCommand(d, model);
-		} else if (row.toLowerCase().contains("draw hexagon")) {
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[4].split(",");
-			HexagonAdapter h = new HexagonAdapter();
-			h.setX(toInt(characteristics[0]));
-			h.setY(toInt(characteristics[1]));
-			h.setR(toInt(characteristics[2]));
-			h.setColor(new Color(toInt(characteristics[3])));
-			h.setInnerColor(new Color(toInt(characteristics[4])));
-			command = new DrawCommand(h, model);
-		} else if (row.toLowerCase().contains("unselect")) {
-			ArrayList<Shape> list = new ArrayList<Shape>();
-			
-			String[] parts =row.split(" ");
-			int index = toInt(parts[6]);
-			Shape shape = model.getShape(index);
-			list.add(shape);
-			frame.getLogContainer().add(0, row);
-			fileContent.remove(0);
-			
-			String ordinalNumber = parts[0];
-			
-			String nextRow = null;
-			if (fileContent.size() > 0) {
-				nextRow = fileContent.get(0);
-			}
-			
-			while(nextRow != null) {
-				if (nextRow.startsWith(ordinalNumber)) {
-					parts =nextRow.split(" ");
-					index = toInt(parts[6]);
-					shape = model.getShape(index);
-					list.add(shape);
-					frame.getLogContainer().add(0, nextRow);
-					fileContent.remove(0);
-					
-					if (fileContent.size() > 0) {
-						nextRow = fileContent.get(0);
-					} else {
-						nextRow = null;
-					}
-				} else {
-					nextRow = null;
-				}
-			}
-			
-			command = new UnselectCommand(list, model);
-			command.execute();
-			redoStack.clear();
-			undoStack.push(command);
-			notifyObserver();
-			frame.getView().repaint();
-			return;
-		} else if (row.toLowerCase().contains("selected")) {
-			String[] parts=row.split(" ");
-			int index = toInt(parts[6]);
-			Shape shape = model.getShape(index);
-			command = new SelectCommand(shape, model);
-		} else if (row.toLowerCase().contains("edit point")) {
-			Shape shape = model.getSelectedShape();
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[6].split(",");
-			Point p = new Point(toInt(characteristics[0]), toInt(characteristics[1]), false, new Color(toInt(characteristics[2])));
-			command = new EditCommand(shape, p);
-		} else if (row.toLowerCase().contains("edit line")) {
-			Shape shape = model.getSelectedShape();
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[6].split(",");
-			Line l = new Line(new Point(toInt(characteristics[0]), toInt(characteristics[1])), new Point(toInt(characteristics[2]), toInt(characteristics[3])), false, new Color(toInt(characteristics[4])));
-			command = new EditCommand(shape, l);
-		} else if (row.toLowerCase().contains("edit rectangle")) {
-			Shape shape = model.getSelectedShape();
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[6].split(",");
-			Rectangle r = new Rectangle(new Point(toInt(characteristics[0]), toInt(characteristics[1])), toInt(characteristics[2]), toInt(characteristics[3]), false, new Color(toInt(characteristics[4])), new Color(toInt(characteristics[5])));
-			command = new EditCommand(shape, r);
-		} else if (row.toLowerCase().contains("edit circle")) {
-			Shape shape = model.getSelectedShape();
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[6].split(",");
-			Circle c = new Circle(new Point(toInt(characteristics[0]), toInt(characteristics[1])), toInt(characteristics[2]), false, new Color(toInt(characteristics[3])), new Color(toInt(characteristics[4])));
-			command = new EditCommand(shape, c);
-		} else if (row.toLowerCase().contains("edit donut")) {
-			Shape shape = model.getSelectedShape();
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[6].split(",");
-			Donut d = new Donut(new Point(toInt(characteristics[0]), toInt(characteristics[1])), toInt(characteristics[2]), toInt(characteristics[3]), false, new Color(toInt(characteristics[4])), new Color(toInt(characteristics[5])));
-			command = new EditCommand(shape, d);
-		} else if (row.toLowerCase().contains("edit hexagon")) {
-			Shape shape = model.getSelectedShape();
-			String[] parts=row.split(" ");
-			String[] characteristics = parts[6].split(",");
-			HexagonAdapter h = new HexagonAdapter();
-			h.setX(toInt(characteristics[0]));
-			h.setY(toInt(characteristics[1]));
-			h.setR(toInt(characteristics[2]));
-			h.setColor(new Color(toInt(characteristics[3])));
-			h.setInnerColor(new Color(toInt(characteristics[4])));
-			command = new EditCommand(shape, h);
-		} else if (row.toLowerCase().contains("shift up")) {
-			String[] parts=row.split(" ");
-			int index = toInt(parts[4]);
-			command = new ShiftCommand(index, model, 1);
-		} else if (row.toLowerCase().contains("shift down")) {
-			String[] parts=row.split(" ");
-			int index = toInt(parts[4]);
-			command = new ShiftCommand(index, model, 2);
-		} else if (row.toLowerCase().contains("shift top")) {
-			String[] parts=row.split(" ");
-			int index = toInt(parts[4]);
-			command = new ShiftCommand(index, model, 3);
-		} else if (row.toLowerCase().contains("shift bottom")) {
-			String[] parts=row.split(" ");
-			int index = toInt(parts[4]);
-			command = new ShiftCommand(index, model, 4);
-		} else if (row.toLowerCase().contains("undo")) {
-			undo();
-		} else if (row.toLowerCase().contains("redo")) {
-			redo();
-		} else if (row.toLowerCase().contains("deleted")) {
-			String[] parts =row.split(" ");
-			String ordinalNumber = parts[0];
-			
-			frame.getLogContainer().add(0, row);
-			fileContent.remove(0);
-			
-			String nextRow = null;
-			if (fileContent.size() > 0) {
-				nextRow = fileContent.get(0);
-			}
-			
-			while(nextRow != null) {
-				if (nextRow.startsWith(ordinalNumber)) {
-					frame.getLogContainer().add(0, nextRow);
-					fileContent.remove(0);
-					
-					if (fileContent.size() > 0) {
-						nextRow = fileContent.get(0);
-					} else {
-						nextRow = null;
-					}
-				} else {
-					nextRow = null;
-				}
-			}
-			
-			command = new DeleteCommand(model.getShapes(), model);
-			command.execute();
-			redoStack.clear();
-			undoStack.push(command);
-			notifyObserver();
-			frame.getView().repaint();
-			return;
-		}
-		
-		if (command != null) {
-			frame.getLogContainer().add(0, row);
-			command.execute();
-			redoStack.clear();
-			undoStack.push(command);
-		}
-		
-		fileContent.remove(0);
-		frame.getView().repaint();
-		notifyObserver();
+	    if (getFileContent().isEmpty()) return;
+
+	    String row = getFileContent().get(0);
+
+	    if (handleSpecialCommands(row)) return;
+
+	    Command command = parseCommand(row);
+
+	    if (command != null) {
+	        frame.getLogContainer().add(0, row);
+	        command.execute();
+	        undoStack.push(command);
+	        redoStack.clear();
+	    }
+
+	    getFileContent().remove(0);
+	    frame.getView().repaint();
+	    notifyObserver();
 	}
 	
+	private boolean handleSpecialCommands(String row) {
+	    String lower = row.toLowerCase();
+
+	    if (lower.contains("undo")) {
+	        undo();
+	        getFileContent().remove(0);
+	        return true;
+	    }
+
+	    if (lower.contains("redo")) {
+	        redo();
+	        getFileContent().remove(0);
+	        return true;
+	    }
+
+	    if (lower.contains("unselect")) {
+	        executeUnselectFromLog(row);
+	        return true;
+	    }
+
+	    if (lower.contains("deleted")) {
+	        executeDeleteFromLog(row);
+	        return true;
+	    }
+
+	    return false;
+	}
+	
+	private Command parseCommand(String row) {
+	    row = row.toLowerCase();
+
+	    if (row.contains("draw point")) return parseDrawPoint(row);
+	    if (row.contains("draw line")) return parseDrawLine(row);
+	    if (row.contains("draw rectangle")) return parseDrawRectangle(row);
+	    if (row.contains("draw circle")) return parseDrawCircle(row);
+	    if (row.contains("draw donut")) return parseDrawDonut(row);
+	    if (row.contains("draw hexagon")) return parseDrawHexagon(row);
+
+	    if (row.contains("selected")) return parseSelect(row);
+
+	    if (row.contains("edit point")) return parseEditPoint(row);
+	    if (row.contains("edit line")) return parseEditLine(row);
+	    if (row.contains("edit rectangle")) return parseEditRectangle(row);
+	    if (row.contains("edit circle")) return parseEditCircle(row);
+	    if (row.contains("edit donut")) return parseEditDonut(row);
+	    if (row.contains("edit hexagon")) return parseEditHexagon(row);
+
+	    if (row.contains("shift up")) return parseShift(row, 1);
+	    if (row.contains("shift down")) return parseShift(row, 2);
+	    if (row.contains("shift top")) return parseShift(row, 3);
+	    if (row.contains("shift bottom")) return parseShift(row, 4);
+
+	    return null;
+	}
+	
+	private Command parseDrawPoint(String row) {
+	    String[] c = row.split(" ")[4].split(",");
+	    Point p = new Point(toInt(c[0]), toInt(c[1]), false, new Color(toInt(c[2])));
+	    return new DrawCommand(p, model);
+	}
+
+	private Command parseDrawLine(String row) {
+	    String[] c = row.split(" ")[4].split(",");
+	    Line l = new Line(
+	        new Point(toInt(c[0]), toInt(c[1])),
+	        new Point(toInt(c[2]), toInt(c[3])),
+	        false,
+	        new Color(toInt(c[4]))
+	    );
+	    return new DrawCommand(l, model);
+	}
+
+	private Command parseDrawRectangle(String row) {
+	    String[] c = row.split(" ")[4].split(",");
+	    Rectangle r = new Rectangle(
+	        new Point(toInt(c[0]), toInt(c[1])),
+	        toInt(c[2]),
+	        toInt(c[3]),
+	        false,
+	        new Color(toInt(c[4])),
+	        new Color(toInt(c[5]))
+	    );
+	    return new DrawCommand(r, model);
+	}
+
+	private Command parseDrawCircle(String row) {
+	    String[] c = row.split(" ")[4].split(",");
+	    Circle circle = new Circle(
+	        new Point(toInt(c[0]), toInt(c[1])),
+	        toInt(c[2]),
+	        false,
+	        new Color(toInt(c[3])),
+	        new Color(toInt(c[4]))
+	    );
+	    return new DrawCommand(circle, model);
+	}
+
+	private Command parseDrawDonut(String row) {
+	    String[] c = row.split(" ")[4].split(",");
+	    Donut d = new Donut(
+	        new Point(toInt(c[0]), toInt(c[1])),
+	        toInt(c[2]),
+	        toInt(c[3]),
+	        false,
+	        new Color(toInt(c[4])),
+	        new Color(toInt(c[5]))
+	    );
+	    return new DrawCommand(d, model);
+	}
+
+	private Command parseDrawHexagon(String row) {
+	    String[] c = row.split(" ")[4].split(",");
+	    HexagonAdapter h = new HexagonAdapter();
+	    h.setX(toInt(c[0]));
+	    h.setY(toInt(c[1]));
+	    h.setR(toInt(c[2]));
+	    h.setColor(new Color(toInt(c[3])));
+	    h.setInnerColor(new Color(toInt(c[4])));
+	    return new DrawCommand(h, model);
+	}
+
+	private Command parseEditPoint(String row) {
+	    Shape original = model.getSelectedShape();
+	    String[] c = row.split(" ")[6].split(",");
+	    Point edited = new Point(toInt(c[0]), toInt(c[1]), false, new Color(toInt(c[2])));
+	    return new EditCommand(original, edited);
+	}
+
+	private Command parseEditLine(String row) {
+	    Shape original = model.getSelectedShape();
+	    String[] c = row.split(" ")[6].split(",");
+	    Line edited = new Line(
+	        new Point(toInt(c[0]), toInt(c[1])),
+	        new Point(toInt(c[2]), toInt(c[3])),
+	        false,
+	        new Color(toInt(c[4]))
+	    );
+	    return new EditCommand(original, edited);
+	}
+
+	private Command parseEditRectangle(String row) {
+	    Shape original = model.getSelectedShape();
+	    String[] c = row.split(" ")[6].split(",");
+	    Rectangle edited = new Rectangle(
+	        new Point(toInt(c[0]), toInt(c[1])),
+	        toInt(c[2]),
+	        toInt(c[3]),
+	        false,
+	        new Color(toInt(c[4])),
+	        new Color(toInt(c[5]))
+	    );
+	    return new EditCommand(original, edited);
+	}
+
+	private Command parseEditCircle(String row) {
+	    Shape original = model.getSelectedShape();
+	    String[] c = row.split(" ")[6].split(",");
+	    Circle edited = new Circle(
+	        new Point(toInt(c[0]), toInt(c[1])),
+	        toInt(c[2]),
+	        false,
+	        new Color(toInt(c[3])),
+	        new Color(toInt(c[4]))
+	    );
+	    return new EditCommand(original, edited);
+	}
+
+	private Command parseEditDonut(String row) {
+	    Shape original = model.getSelectedShape();
+	    String[] c = row.split(" ")[6].split(",");
+	    Donut edited = new Donut(
+	        new Point(toInt(c[0]), toInt(c[1])),
+	        toInt(c[2]),
+	        toInt(c[3]),
+	        false,
+	        new Color(toInt(c[4])),
+	        new Color(toInt(c[5]))
+	    );
+	    return new EditCommand(original, edited);
+	}
+
+	private Command parseEditHexagon(String row) {
+	    Shape original = model.getSelectedShape();
+	    String[] c = row.split(" ")[6].split(",");
+	    HexagonAdapter edited = new HexagonAdapter();
+	    edited.setX(toInt(c[0]));
+	    edited.setY(toInt(c[1]));
+	    edited.setR(toInt(c[2]));
+	    edited.setColor(new Color(toInt(c[3])));
+	    edited.setInnerColor(new Color(toInt(c[4])));
+	    return new EditCommand(original, edited);
+	}
+	
+	private Command parseSelect(String row) {
+	    int index = toInt(row.split(" ")[6]);
+	    return new SelectCommand(model.getShape(index), model);
+	}
+
+	private Command parseShift(String row, int type) {
+	    int index = toInt(row.split(" ")[4]);
+	    Shape shape = model.getShape(index);
+	    return new ShiftCommand(shape, model, type);
+	}
+
+	private void executeDeleteFromLog(String row) {
+	    String ordinal = row.split(" ")[0];
+
+	    while (!getFileContent().isEmpty() && getFileContent().get(0).startsWith(ordinal)) {
+	        frame.getLogContainer().add(0, getFileContent().remove(0));
+	    }
+
+	    Command cmd = new DeleteCommand(model.getShapes(), model);
+	    cmd.execute();
+	    undoStack.push(cmd);
+	    redoStack.clear();
+	    notifyObserver();
+	    frame.getView().repaint();
+	}
+
+	private void executeUnselectFromLog(String row) {
+	    ArrayList<Shape> list = new ArrayList<>();
+
+	    String ordinal = row.split(" ")[0];
+
+	    while (!getFileContent().isEmpty() && getFileContent().get(0).startsWith(ordinal)) {
+	        String current = getFileContent().remove(0);
+	        frame.getLogContainer().add(0, current);
+
+	        int index = toInt(current.split(" ")[6]);
+	        list.add(model.getShape(index));
+	    }
+
+	    Command cmd = new UnselectCommand(list, model);
+	    cmd.execute();
+	    undoStack.push(cmd);
+	    redoStack.clear();
+	    notifyObserver();
+	    frame.getView().repaint();
+	}
+
 	public void executeRegularCommand(Command command) {
 		command.execute();
 		redoStack.clear();
 		undoStack.push(command);
-		fileContent = new ArrayList<String>();
+		setFileContent(new ArrayList<String>());
 		notifyObserver();
 	}
-
 
 	public void undo() {
 		Command command = undoStack.pop();
@@ -684,6 +762,7 @@ public class MvcController implements Observable {
         
         notifyObserver();
 	}
+	
 	public void redo() {
 		Command command = redoStack.pop();
         command.execute();
@@ -694,27 +773,30 @@ public class MvcController implements Observable {
         notifyObserver();
 	}
 
-
 	@Override
 	public void registerObserver(Observer observer) {
 		this.observer = observer;
 	}
 
-
 	@Override
 	public void notifyObserver() {
 		ArrayList<Boolean> changes=new ArrayList<Boolean>();
 		
-		int selectedNumber = model.getSelectedNumber();
+		int selectedNumber = model.getSelectedCount();
 		boolean onlyOneSelected = selectedNumber == 1;
 		boolean zeroSelected = selectedNumber == 0;
 		boolean moreThanOneSelected = selectedNumber > 1;
-		boolean firstSelected = model.getSelected() == 0;
-		boolean lastSelected = model.getSelected() == model.getShapes().size()-1;
+
+		int selectedIndex = model.getSelectedIndex();
+		int size = model.getShapes().size();
+
+		boolean firstSelected = onlyOneSelected && selectedIndex == 0;
+		boolean lastSelected  = onlyOneSelected && selectedIndex == size - 1;
+
 		boolean undoListEmpty = undoStack.isEmpty();
 		boolean redoListEmpty = redoStack.isEmpty();
 		boolean drawingEmpty = model.getShapes().isEmpty();
-		boolean fileContentEmpty = fileContent.isEmpty();
+		boolean fileContentEmpty = getFileContent().isEmpty();
 		
 		changes.add(onlyOneSelected);
 		changes.add(zeroSelected);
@@ -729,8 +811,18 @@ public class MvcController implements Observable {
 		this.observer.update(changes);
 	}
 
+	public ArrayList<String> getFileContent() {
+		return fileContent;
+	}
 
+	public void setFileContent(ArrayList<String> fileContent) {
+		this.fileContent = fileContent;
+	}
 
-	
-
+	public void setModel(MvcModel model) {
+		this.model = model;
+	}
+	public void setFrame(MvcFrame frame) {
+		this.frame = frame;
+	}
 }

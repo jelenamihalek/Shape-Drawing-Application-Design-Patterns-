@@ -32,7 +32,7 @@ class MvcModelTest {
     }
 
     @Test
-    void addShapeShouldIncreaseCollectionSize() {
+    void addShape_shouldIncreaseCollectionSize() {
         Shape rect4 = new Rectangle(new Point(60, 60), 10, 10);
 
         model.addShape(rect4);
@@ -41,12 +41,12 @@ class MvcModelTest {
     }
 
     @Test
-    void getShapeShouldReturnCorrectShape() {
+    void getShape_shouldReturnCorrectShape() {
         assertEquals(rect2, model.getShape(1));
     }
 
     @Test
-    void removeShapeShouldRemoveShapeFromCollection() {
+    void removeShape_shouldRemoveShapeFromCollection() {
         model.removeShape(rect2);
 
         assertEquals(2, model.getShapes().size());
@@ -54,7 +54,7 @@ class MvcModelTest {
     }
 
     @Test
-    void setShapeShouldReplaceShapeAtIndex() {
+    void setShape_shouldReplaceShapeAtIndex() {
         Shape newRect = new Rectangle(new Point(100, 100), 5, 5);
 
         model.setShape(1, newRect);
@@ -63,7 +63,42 @@ class MvcModelTest {
     }
 
     @Test
-    void removeSelectedShouldRemoveOnlySelectedShapes() {
+    void select_shouldSelectTopMostShapeContainingPoint() {
+        model.select(new Point(5, 5));
+
+        assertTrue(rect1.isSelected());
+        assertEquals(0, model.getSelectedIndex());
+    }
+
+    @Test
+    void getSelectedIndex_shouldReturnIndexOfSelectedShape() {
+        rect2.setSelected(true);
+
+        assertEquals(1, model.getSelectedIndex());
+    }
+
+    @Test
+    void getSelectedIndex_shouldReturnMinusOneWhenNothingSelected() {
+        assertEquals(-1, model.getSelectedIndex());
+    }
+
+    @Test
+    void getSelectedShape_shouldReturnSelectedShape() {
+        rect3.setSelected(true);
+
+        assertEquals(rect3, model.getSelectedShape());
+    }
+
+    @Test
+    void getSelectedCount_shouldReturnCorrectNumber() {
+        rect1.setSelected(true);
+        rect3.setSelected(true);
+
+        assertEquals(2, model.getSelectedCount());
+    }
+
+    @Test
+    void removeSelected_shouldRemoveOnlySelectedShapes() {
         rect1.setSelected(true);
         rect3.setSelected(true);
 
@@ -74,60 +109,32 @@ class MvcModelTest {
     }
 
     @Test
-    void deselectShouldUnselectAllShapes() {
-        rect1.setSelected(true);
+    void selectShape_shouldMarkShapeAsSelected() {
+        model.selectShape(rect2);
+
+        assertTrue(rect2.isSelected());
+    }
+
+    @Test
+    void deselectShape_shouldUnselectShape() {
         rect2.setSelected(true);
 
-        model.deselect();
+        model.deselectShape(rect2);
 
-        assertFalse(rect1.isSelected());
         assertFalse(rect2.isSelected());
     }
 
     @Test
-    void selectShouldSelectTopMostShapeContainingPoint() {
-        // point (5,5) je u rect1
-        model.select(new Point(5, 5));
-
-        assertTrue(rect1.isSelected());
-        assertEquals(0, model.getSelected());
-    }
-
-    @Test
-    void getSelectedShouldReturnIndexOfSelectedShape() {
-        rect2.setSelected(true);
-
-        assertEquals(1, model.getSelected());
-    }
-
-    @Test
-    void getSelectedShouldReturnMinusOneIfNoneSelected() {
-        assertEquals(-1, model.getSelected());
-    }
-
-    @Test
-    void getSelectedShapeShouldReturnSelectedShape() {
-        rect3.setSelected(true);
-
-        assertEquals(rect3, model.getSelectedShape());
-    }
-
-    @Test
-    void isEmptyShouldReturnFalseWhenModelHasShapes() {
-        assertFalse(model.isEmpty());
-    }
-
-    @Test
-    void rotatePositionsShouldSwapTwoShapes() {
-        model.rotatePositions(0, 2);
+    void swapPositions_shouldSwapTwoShapes() {
+        model.swapPositions(0, 2);
 
         assertEquals(rect3, model.getShape(0));
         assertEquals(rect1, model.getShape(2));
     }
 
     @Test
-    void putOnPositionFromShouldMoveShape() {
-        model.putOnPositionFrom(0, 2);
+    void moveShape_shouldMoveShapeToNewPosition() {
+        model.moveShape(0, 2);
 
         assertEquals(rect2, model.getShape(0));
         assertEquals(rect3, model.getShape(1));
@@ -135,31 +142,13 @@ class MvcModelTest {
     }
 
     @Test
-    void setSelectedShouldSelectShape() {
-        model.setSelected(rect2);
-
-        assertTrue(rect2.isSelected());
+    void isEmpty_shouldReturnFalseWhenShapesExist() {
+        assertFalse(model.isEmpty());
     }
 
     @Test
-    void setUnselectedShouldUnselectShape() {
-        rect2.setSelected(true);
-
-        model.setUnselected(rect2);
-
-        assertFalse(rect2.isSelected());
-    }
-
-    @Test
-    void getSelectedNumberShouldReturnCorrectCount() {
-        rect1.setSelected(true);
-        rect3.setSelected(true);
-
-        assertEquals(2, model.getSelectedNumber());
-    }
-
-    @Test
-    void getIndexShouldReturnCorrectIndex() {
+    void getIndex_shouldReturnCorrectIndex() {
         assertEquals(1, model.getIndex(rect2));
     }
 }
+

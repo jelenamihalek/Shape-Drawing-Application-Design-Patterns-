@@ -33,8 +33,8 @@ class ShiftCommandTest {
     }
 
     @Test
-    void shiftUpShouldSwapWithNext() {
-        ShiftCommand cmd = new ShiftCommand(0, model, 1);
+    void shiftUpShouldMoveShapeOnePositionUp() {
+        ShiftCommand cmd = new ShiftCommand(s1, model, 1);
 
         cmd.execute();
         assertSame(s2, model.getShape(0));
@@ -46,8 +46,8 @@ class ShiftCommandTest {
     }
 
     @Test
-    void shiftDownShouldSwapWithPrevious() {
-        ShiftCommand cmd = new ShiftCommand(2, model, 2);
+    void shiftDownShouldMoveShapeOnePositionDown() {
+        ShiftCommand cmd = new ShiftCommand(s3, model, 2);
 
         cmd.execute();
         assertSame(s3, model.getShape(1));
@@ -59,8 +59,8 @@ class ShiftCommandTest {
     }
 
     @Test
-    void shiftTopShouldMoveToEnd() {
-        ShiftCommand cmd = new ShiftCommand(0, model, 3);
+    void shiftTopShouldMoveShapeToTop() {
+        ShiftCommand cmd = new ShiftCommand(s1, model, 3);
 
         cmd.execute();
         assertSame(s1, model.getShape(2));
@@ -70,13 +70,31 @@ class ShiftCommandTest {
     }
 
     @Test
-    void shiftBottomShouldMoveToStart() {
-        ShiftCommand cmd = new ShiftCommand(2, model, 4);
+    void shiftBottomShouldMoveShapeToBottom() {
+        ShiftCommand cmd = new ShiftCommand(s3, model, 4);
 
         cmd.execute();
         assertSame(s3, model.getShape(0));
 
         cmd.unexecute();
         assertSame(s3, model.getShape(2));
+    }
+
+    @Test
+    void shiftUpOnLastElementShouldDoNothing() {
+        ShiftCommand cmd = new ShiftCommand(s3, model, 1);
+
+        cmd.execute();
+
+        assertSame(s3, model.getShape(2));
+    }
+
+    @Test
+    void shiftDownOnFirstElementShouldDoNothing() {
+        ShiftCommand cmd = new ShiftCommand(s1, model, 2);
+
+        cmd.execute();
+
+        assertSame(s1, model.getShape(0));
     }
 }
