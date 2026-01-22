@@ -26,11 +26,11 @@ class DlgPointTest {
 
         dialog.confirmForTest();
 
-        Point p = dialog.getPoint();
+        Point point = dialog.getPoint();
 
-        assertNotNull(p);
-        assertEquals(10, p.getX());
-        assertEquals(20, p.getY());
+        assertNotNull(point);
+        assertEquals(10, point.getX());
+        assertEquals(20, point.getY());
     }
     
     @Test
@@ -51,8 +51,6 @@ class DlgPointTest {
         assertEquals(7, result.getY());
         assertEquals(Color.RED, result.getColor());
     }
-
-
 
     @Test
     void confirmWithNegativeXShouldNotCreatePoint() {

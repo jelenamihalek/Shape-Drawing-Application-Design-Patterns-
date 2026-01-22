@@ -18,8 +18,6 @@ class DlgCircleTest {
         dialog = new DlgCircle();
     }
 
-    // ===================== VALIDATION TESTS =====================
-
     @Test
     void inputShouldBeValidWhenValuesAreCorrect() {
         assertTrue(dialog.isInputValid(10, 20, 5));
@@ -40,8 +38,6 @@ class DlgCircleTest {
         assertFalse(dialog.isInputValid(10, 20, 0));
     }
 
-    // ===================== CIRCLE CREATION TEST =====================
-
     @Test
     void confirmShouldCreateCircleWhenInputIsValid() {
         dialog.setColors(Color.BLACK, Color.RED);
@@ -52,14 +48,14 @@ class DlgCircleTest {
 
         dialog.onConfirm();
 
-        Circle result = dialog.getCircle();
+        Circle circle = dialog.getCircle();
 
-        assertNotNull(result);
-        assertEquals(10, result.getCenter().getX());
-        assertEquals(20, result.getCenter().getY());
-        assertEquals(5, result.getRadius());
-        assertEquals(Color.BLACK, result.getColor());
-        assertEquals(Color.RED, result.getInnerColor());
+        assertNotNull(circle);
+        assertEquals(10, circle.getCenter().getX());
+        assertEquals(20, circle.getCenter().getY());
+        assertEquals(5, circle.getRadius());
+        assertEquals(Color.BLACK, circle.getColor());
+        assertEquals(Color.RED, circle.getInnerColor());
     }
 
     @Test

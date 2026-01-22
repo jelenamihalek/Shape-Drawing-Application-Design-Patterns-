@@ -189,7 +189,6 @@ public class DlgHex extends JDialog {
         );
     }
     
-
     public HexagonAdapter getHexagon() {
         return hexagon;
     }

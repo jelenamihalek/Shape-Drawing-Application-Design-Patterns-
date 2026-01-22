@@ -1,16 +1,9 @@
 package patterns.strategy.implementation;
 
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
-import java.util.ArrayList;
-
 import javax.swing.JOptionPane;
-
-import geometry.Shape;
 import patterns.strategy.SaveStrategy;
 
 public class SaveSerializedStrategy implements SaveStrategy {
@@ -29,8 +22,7 @@ public class SaveSerializedStrategy implements SaveStrategy {
 	    	JOptionPane.showMessageDialog(null, "Save failed");
 	    	e.printStackTrace();
 	    	return false;
-	    }
-	    
+	    } 
 	}
 
 }

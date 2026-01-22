@@ -246,5 +246,4 @@ public class DlgDonut extends JDialog {
 	public void setTxtInnerRadius(JTextField txtInnerRadius) {
 		this.txtInnerRadius = txtInnerRadius;
 	}
-	
 }

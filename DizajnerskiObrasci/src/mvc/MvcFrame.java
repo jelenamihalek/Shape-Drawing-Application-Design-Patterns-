@@ -277,6 +277,7 @@ public class MvcFrame extends JFrame implements Observer {
 				btnShiftBottom.setEnabled(true);
 			}
 		}
+        
         if (moreThanOneSelected) {
 			btnActionEdit.setEnabled(false);
 			btnActionDelete.setEnabled(true);
@@ -297,6 +298,5 @@ public class MvcFrame extends JFrame implements Observer {
         btnSaveText.setEnabled(!undoEmpty || !redoEmpty);
         btnNextCommand.setVisible(!fileEmpty);
         
-
     }
 }

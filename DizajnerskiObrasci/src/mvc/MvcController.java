@@ -374,8 +374,7 @@ public class MvcController implements Observable {
 	    int next = frame.getLogContainer().getSize() + 1;
 	    frame.getLogContainer().add(0, next + ". " + text);
 	}
-
-
+	
 	public void saveComplete() {
 		if (model.getShapes().size() == 0) {
 			JOptionPane.showMessageDialog(null, "No elements are painted");

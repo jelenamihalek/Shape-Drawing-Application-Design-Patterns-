@@ -53,5 +53,4 @@ public class DeleteCommand implements Command {
 			i++;
 		}
 	}
-
 }

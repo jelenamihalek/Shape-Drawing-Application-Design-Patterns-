@@ -69,14 +69,13 @@ class HexagonAdapterTest {
 
     @Test
     void containsShouldReturnTrueForPointInsideHexagon() {
-        // centar heksagona je (10,10), ovo je sigurno unutra
         assertTrue(hexagon.contains(10, 10));
     }
 
     @Test
     void containsPointShouldReturnTrue() {
-        Point p = new Point(10, 10);
-        assertTrue(hexagon.contains(p));
+        Point point = new Point(10, 10);
+        assertTrue(hexagon.contains(point));
     }
 
     @Test

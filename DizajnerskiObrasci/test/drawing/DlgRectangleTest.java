@@ -21,16 +21,13 @@ class DlgRectangleTest {
 
     @Test
     void confirmWithValidInputShouldCreateRectangle() {
-        // arrange
         dialog.getTxtX().setText("10");
         dialog.getTxtY().setText("20");
         dialog.getTxtWidth().setText("30");
         dialog.getTxtHeight().setText("40");
 
-        // act
         dialog.confirmForTest();
 
-        // assert
         Rectangle rectangle = dialog.getRectangle();
         assertNotNull(rectangle);
 

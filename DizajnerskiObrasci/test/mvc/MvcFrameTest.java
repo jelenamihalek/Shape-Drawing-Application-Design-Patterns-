@@ -11,9 +11,6 @@ import javax.swing.JToggleButton;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/**
- * Testovi za MvcFrame (GUI logika, bez realnog UI renderovanja)
- */
 class MvcFrameTest {
 
     private MvcFrame frame;
@@ -28,10 +25,6 @@ class MvcFrameTest {
 
         frame.setController(controller);
     }
-
-    // =============================
-    // BASIC INITIALIZATION TESTS
-    // =============================
 
     @Test
     void frameShouldNotBeNull() {
@@ -54,10 +47,6 @@ class MvcFrameTest {
         assertEquals(0, frame.getLogContainer().size());
     }
 
-    // =============================
-    // COLOR TESTS
-    // =============================
-
     @Test
     void defaultEdgeColorShouldBeBlack() {
         assertEquals(Color.BLACK, frame.getEdgeColor());
@@ -67,10 +56,6 @@ class MvcFrameTest {
     void defaultInnerColorShouldBeWhite() {
         assertEquals(Color.WHITE, frame.getInnerColor());
     }
-
-    // =============================
-    // TOGGLE BUTTONS TESTS
-    // =============================
 
     @Test
     void allToggleButtonsShouldExist() {
@@ -85,7 +70,6 @@ class MvcFrameTest {
 
     @Test
     void toggleButtonsShouldBeDisabledWhenNoShapes() {
-        // simulate observer update
         ArrayList<Boolean> changes = new ArrayList<>();
         changes.add(false); // onlyOneSelected
         changes.add(true);  // zeroSelected
@@ -101,11 +85,7 @@ class MvcFrameTest {
 
         assertFalse(frame.getTglbtnSelect().isEnabled());
     }
-
-    // =============================
-    // OBSERVER UPDATE LOGIC TESTS
-    // =============================
-
+    
     @Test
     void updateShouldEnableEditAndDeleteWhenOneSelected() {
         ArrayList<Boolean> changes = new ArrayList<>();
@@ -121,7 +101,6 @@ class MvcFrameTest {
 
         frame.update(changes);
 
-        // ne direktno dugmad, nego stanje sistema
         assertTrue(frame.getTglbtnSelect().isEnabled());
     }
 
@@ -144,10 +123,6 @@ class MvcFrameTest {
         assertDoesNotThrow(() -> frame.update(changes));
     }
 
-    // =============================
-    // LOG CONTAINER TESTS
-    // =============================
-
     @Test
     void logContainerShouldAcceptNewEntries() {
         DefaultListModel<String> log = frame.getLogContainer();
@@ -158,10 +133,6 @@ class MvcFrameTest {
         assertEquals(2, log.size());
         assertEquals("1. Draw Point", log.get(0));
     }
-
-    // =============================
-    // SAFETY TESTS (NO EXCEPTIONS)
-    // =============================
 
     @Test
     void updateShouldNotThrowExceptionWithValidInput() {

@@ -48,7 +48,7 @@ public class Line extends Shape {
 	
 	 @Override
 	public void draw(Graphics g) {
-		 g.setColor(getColor());
+		g.setColor(getColor());
 		g.drawLine(
 				this.startPoint.getX(), 
 				this.startPoint.getY(), 

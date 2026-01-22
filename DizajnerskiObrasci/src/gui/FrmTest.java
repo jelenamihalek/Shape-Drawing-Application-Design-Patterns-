@@ -1,309 +1,217 @@
 package gui;
 
-import java.awt.BorderLayout;
-
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.EventQueue;
-import java.awt.FlowLayout;
-
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.JToggleButton;
-import javax.swing.SwingConstants;
-
-import java.awt.GridBagLayout;
-import java.awt.GridBagConstraints;
-import java.awt.Insets;
-import javax.swing.JLabel;
-import javax.swing.ButtonGroup;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JScrollPane;
-import javax.swing.JTextField;
-import javax.swing.JList;
-import javax.swing.JOptionPane;
-
-import java.awt.event.ActionListener;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import java.awt.event.ActionEvent;
-import javax.swing.JComboBox;
-import javax.swing.DefaultComboBoxModel;
 
 public class FrmTest extends JFrame {
 
-	private JPanel contentPane;
-	private final ButtonGroup buttonGroup = new ButtonGroup();
-	private DefaultListModel<String> dlmBoje=new DefaultListModel<String>();
-	private JLabel lblCrvena;
-	private JLabel lblPlava;
-	private JLabel lblZuta;
-	private JTextField txtDodajBoju;
+    private JPanel contentPane;
 
-	/**
-	 * Launch the application.
-	 */
-	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					FrmTest frame = new FrmTest();
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-		});
-	}
+    private final ButtonGroup colorGroup = new ButtonGroup();
+    private DefaultListModel<String> colorListModel = new DefaultListModel<>();
 
-	/**
-	 * Create the frame.
-	 */
-	public FrmTest() {
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		setBounds(100, 100, 548, 361);
-		contentPane = new JPanel();
-		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
-		contentPane.setLayout(new BorderLayout(0, 0));
-		setContentPane(contentPane);
+    private JLabel lblCrvena;
+    private JLabel lblPlava;
+    private JLabel lblZuta;
+    private JLabel lblDodatneBoje;
 
-		//centralni panel
-		JPanel pnlCenter = new JPanel();
-		contentPane.add(pnlCenter, BorderLayout.CENTER);
-		GridBagLayout gbl_pnlCenter = new GridBagLayout();
-		gbl_pnlCenter.columnWidths = new int[]{0, 0, 0, 0, 0, 0, 0, 0};
-		gbl_pnlCenter.rowHeights = new int[]{0, 0, 0, 0, 0, 0, 0};
-		gbl_pnlCenter.columnWeights = new double[]{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, Double.MIN_VALUE};
-		gbl_pnlCenter.rowWeights = new double[]{0.0, 0.0, 0.0, 0.0, 0.0, 1.0, Double.MIN_VALUE};
-		pnlCenter.setLayout(gbl_pnlCenter);
+    private JTextField txtDodajBoju;
 
-		JToggleButton tglbtnCrvena = new JToggleButton("Crvena");
-		tglbtnCrvena.setPreferredSize(new Dimension(80,25));
-		tglbtnCrvena.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				dlmBoje.addElement(lblCrvena.getText());
+    public FrmTest() {
+        initializeFrame();
+        initializeLayout();
+    }
 
-				if (tglbtnCrvena.isSelected()) {
-					lblPlava.setForeground(Color.black);
-					lblZuta.setForeground(Color.black);
-					lblCrvena.setForeground(Color.red);
-				}
-			}
-		});
-		
-		JLabel lblDodatneBoje = new JLabel("Izaberi dodatne boje:");
-		GridBagConstraints gbc_lblDodatneBoje = new GridBagConstraints();
-		gbc_lblDodatneBoje.anchor = GridBagConstraints.EAST;
-		gbc_lblDodatneBoje.insets = new Insets(0, 0, 5, 5);
-		gbc_lblDodatneBoje.gridx = 5;
-		gbc_lblDodatneBoje.gridy = 0;
-		pnlCenter.add(lblDodatneBoje, gbc_lblDodatneBoje);
+    private void initializeFrame() {
+        setTitle("Zadatak 1");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setBounds(100, 100, 550, 360);
 
-		JComboBox<String> cbxDodatneBoje = new JComboBox<String>();
-		cbxDodatneBoje.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				dlmBoje.addElement(cbxDodatneBoje.getSelectedItem().toString());
+        contentPane = new JPanel(new BorderLayout());
+        contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+        setContentPane(contentPane);
+    }
 
-				switch (cbxDodatneBoje.getSelectedItem().toString()) {
-				case "zelena":
-					lblDodatneBoje.setForeground(Color.green);
-					break;
-				case "narandzasta":
-					lblDodatneBoje.setForeground(Color.orange);
-					break;
-				case "ljubicasta":
-					lblDodatneBoje.setForeground(Color.magenta);
-					break;
+    private void initializeLayout() {
+        JPanel centerPanel = createCenterPanel();
+        JPanel southPanel = createSouthPanel();
+        JPanel northPanel = createNorthPanel();
 
-				}
-			}
-		});
-		cbxDodatneBoje.setModel(new DefaultComboBoxModel<String>(new String[] {"zelena", "narandzasta", "ljubicasta"}));
-		GridBagConstraints gbc_cbxDodatneboje = new GridBagConstraints();
-		gbc_cbxDodatneboje.insets = new Insets(0, 0, 5, 0);
-		gbc_cbxDodatneboje.fill = GridBagConstraints.HORIZONTAL;
-		gbc_cbxDodatneboje.gridx = 6;
-		gbc_cbxDodatneboje.gridy = 0;
-		pnlCenter.add(cbxDodatneBoje, gbc_cbxDodatneboje);
-		
-		JLabel lblUnesiBoju = new JLabel("Unesi boju:");
-		GridBagConstraints gbc_lblUnesiBoju = new GridBagConstraints();
-		gbc_lblUnesiBoju.insets = new Insets(0, 0, 5, 5);
-		gbc_lblUnesiBoju.anchor = GridBagConstraints.EAST;
-		gbc_lblUnesiBoju.gridx = 5;
-		gbc_lblUnesiBoju.gridy = 1;
-		pnlCenter.add(lblUnesiBoju, gbc_lblUnesiBoju);
+        contentPane.add(centerPanel, BorderLayout.CENTER);
+        contentPane.add(southPanel, BorderLayout.SOUTH);
+        contentPane.add(northPanel, BorderLayout.NORTH);
+    }
 
-		txtDodajBoju = new JTextField();
-		txtDodajBoju.addKeyListener(new KeyAdapter() {
-			@Override
-			public void keyPressed(KeyEvent e) {
+    private JPanel createNorthPanel() {
+        JPanel panel = new JPanel();
+        panel.setBackground(Color.GREEN);
+        panel.add(new JLabel("Zadatak 1"));
+        return panel;
+    }
 
-				if(e.getKeyCode() == KeyEvent.VK_ENTER) {
-					dlmBoje.addElement(txtDodajBoju.getText());
-					txtDodajBoju.setText("");
-				}
-			}
-		});
-		GridBagConstraints gbc_txtDodajBoju = new GridBagConstraints();
-		gbc_txtDodajBoju.insets = new Insets(0, 0, 5, 0);
-		gbc_txtDodajBoju.fill = GridBagConstraints.HORIZONTAL;
-		gbc_txtDodajBoju.gridx = 6;
-		gbc_txtDodajBoju.gridy = 1;
-		pnlCenter.add(txtDodajBoju, gbc_txtDodajBoju);
-		txtDodajBoju.setColumns(10);
-		/**/
-		
-		buttonGroup.add(tglbtnCrvena);
-		GridBagConstraints gbc_tglbtnCrvena = new GridBagConstraints();
-		gbc_tglbtnCrvena.insets = new Insets(0, 0, 5, 5);
-		gbc_tglbtnCrvena.gridx = 3;
-		gbc_tglbtnCrvena.gridy = 2;
-		pnlCenter.add(tglbtnCrvena, gbc_tglbtnCrvena);
+    private JPanel createCenterPanel() {
+        JPanel panel = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
 
-		lblCrvena = new JLabel("Crvena");
-		GridBagConstraints gbc_lblCrvena = new GridBagConstraints();
-		gbc_lblCrvena.insets = new Insets(0, 0, 5, 5);
-		gbc_lblCrvena.gridx = 4;
-		gbc_lblCrvena.gridy = 2;
-		pnlCenter.add(lblCrvena, gbc_lblCrvena);
+        lblDodatneBoje = new JLabel("Izaberi dodatne boje:");
 
-		JToggleButton tglbtnPlava = new JToggleButton("Plava");
-		tglbtnPlava.setPreferredSize(new Dimension(80,25));
-		tglbtnPlava.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				dlmBoje.addElement(lblPlava.getText());
+        JComboBox<String> cbxDodatneBoje = createExtraColorsComboBox();
+        JTextField txtNovaBoja = createAddColorTextField();
 
-				if (tglbtnPlava.isSelected()) {
-					lblCrvena.setForeground(Color.black);
-					lblZuta.setForeground(Color.black);
-					lblPlava.setForeground(Color.red);
-				}
-			}
-		});
-		buttonGroup.add(tglbtnPlava);
-		GridBagConstraints gbc_tglbtnPlava = new GridBagConstraints();
-		gbc_tglbtnPlava.insets = new Insets(0, 0, 5, 5);
-		gbc_tglbtnPlava.gridx = 3;
-		gbc_tglbtnPlava.gridy = 3;
-		pnlCenter.add(tglbtnPlava, gbc_tglbtnPlava);
+        JToggleButton btnCrvena = createColorToggleButton("Crvena", Color.RED);
+        JToggleButton btnPlava = createColorToggleButton("Plava", Color.BLUE);
+        JToggleButton btnZuta  = createColorToggleButton("Zuta", Color.YELLOW);
 
-		lblPlava = new JLabel("Plava");
-		GridBagConstraints gbc_lblPlava = new GridBagConstraints();
-		gbc_lblPlava.insets = new Insets(0, 0, 5, 5);
-		gbc_lblPlava.gridx = 4;
-		gbc_lblPlava.gridy = 3;
-		pnlCenter.add(lblPlava, gbc_lblPlava);
+        lblCrvena = new JLabel("Crvena");
+        lblPlava  = new JLabel("Plava");
+        lblZuta   = new JLabel("Zuta");
 
-		JToggleButton tglbtnZuta = new JToggleButton("Zuta");
-		tglbtnZuta.setPreferredSize(new Dimension(80,25));
-		tglbtnZuta.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				dlmBoje.addElement(lblZuta.getText());
+        JList<String> colorList = new JList<>(colorListModel);
 
-				if (tglbtnZuta.isSelected()) {
-					lblCrvena.setForeground(Color.black);
-					lblZuta.setForeground(Color.red);
-					lblPlava.setForeground(Color.black);
-				}
+        gbc.gridx = 0; gbc.gridy = 0;
+        panel.add(lblDodatneBoje, gbc);
 
-			}
-		});
-		buttonGroup.add(tglbtnZuta);
-		GridBagConstraints gbc_tglbtnZuta = new GridBagConstraints();
-		gbc_tglbtnZuta.insets = new Insets(0, 0, 5, 5);
-		gbc_tglbtnZuta.gridx = 3;
-		gbc_tglbtnZuta.gridy = 4;
-		pnlCenter.add(tglbtnZuta, gbc_tglbtnZuta);
+        gbc.gridx = 1;
+        panel.add(cbxDodatneBoje, gbc);
 
-		lblZuta = new JLabel("Zuta");
-		GridBagConstraints gbc_lblZuta = new GridBagConstraints();
-		gbc_lblZuta.insets = new Insets(0, 0, 5, 5);
-		gbc_lblZuta.gridx = 4;
-		gbc_lblZuta.gridy = 4;
-		pnlCenter.add(lblZuta, gbc_lblZuta);
+        gbc.gridx = 0; gbc.gridy = 1;
+        panel.add(new JLabel("Unesi boju:"), gbc);
 
-		JScrollPane scrollPane = new JScrollPane();
-		GridBagConstraints gbc_scrollPane = new GridBagConstraints();
-		gbc_scrollPane.fill = GridBagConstraints.BOTH;
-		gbc_scrollPane.gridx = 6;
-		gbc_scrollPane.gridy = 5;
-		pnlCenter.add(scrollPane, gbc_scrollPane);
+        gbc.gridx = 1;
+        panel.add(txtNovaBoja, gbc);
 
-		JList listBoje = new JList();
-		scrollPane.setViewportView(listBoje);
-		listBoje.setModel(dlmBoje);//na ovaj nacin povezujem boje sa listom
+        gbc.gridx = 0; gbc.gridy = 2;
+        panel.add(btnCrvena, gbc);
 
-		//juzni panel
-		JPanel pnlSouth = new JPanel();
-		contentPane.add(pnlSouth, BorderLayout.SOUTH);
-		GridBagLayout gbl_pnlSouth = new GridBagLayout();
-		gbl_pnlSouth.columnWidths = new int[]{0, 0, 0, 0, 0, 0, 0};
-		gbl_pnlSouth.rowHeights = new int[]{61, 0};
-		gbl_pnlSouth.columnWeights = new double[]{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, Double.MIN_VALUE};
-		gbl_pnlSouth.rowWeights = new double[]{0.0, Double.MIN_VALUE};
-		pnlSouth.setLayout(gbl_pnlSouth);
+        gbc.gridx = 1;
+        panel.add(lblCrvena, gbc);
 
-		JButton btnIspis = new JButton("Klikni me");
-		btnIspis.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				JOptionPane.showMessageDialog(null, "Antistres dugme :)", "Ispis poruke klikom na dugme", JOptionPane.INFORMATION_MESSAGE);
-			}
-		});
-		GridBagConstraints gbc_btnIspis = new GridBagConstraints();
-		gbc_btnIspis.gridheight = 0;
-		gbc_btnIspis.gridwidth = 0;
-		gbc_btnIspis.gridx = 5;
-		gbc_btnIspis.gridy = 0;
-		pnlSouth.add(btnIspis, gbc_btnIspis);
-		pnlSouth.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 5));
-		
-		JButton btnOtvoriDijalog = new JButton("Dodaj boju");
-		btnOtvoriDijalog.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				DlgTestBoja dlgTest = new DlgTestBoja();
-				dlgTest.setVisible(true);
+        gbc.gridx = 0; gbc.gridy = 3;
+        panel.add(btnPlava, gbc);
 
-				if(dlgTest.isOk) {
-					dlmBoje.addElement(dlgTest.txtCrvena.getText()+" "+dlgTest.txtZelena.getText()+" "+dlgTest.txtPlava.getText());
-					pnlCenter.setBackground(new Color(Integer.parseInt(dlgTest.txtCrvena.getText()),
-							Integer.parseInt(dlgTest.txtZelena.getText()),Integer.parseInt(dlgTest.txtPlava.getText())));
-				}
-			}
-		});
-		pnlSouth.add(btnOtvoriDijalog);
-		pnlSouth.add(btnIspis);
+        gbc.gridx = 1;
+        panel.add(lblPlava, gbc);
 
-		// severni panel
-		JPanel pnl_North = new JPanel();
-		contentPane.add(pnl_North, BorderLayout.NORTH);
-		GridBagLayout gbl_pnl_North = new GridBagLayout();
-		gbl_pnl_North.columnWidths = new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-		gbl_pnl_North.rowHeights = new int[]{28, 0};
-		gbl_pnl_North.columnWeights = new double[]{0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, Double.MIN_VALUE};
-		gbl_pnl_North.rowWeights = new double[]{0.0, Double.MIN_VALUE};
-		pnl_North.setLayout(gbl_pnl_North);
-		pnl_North.setBackground(Color.green);
+        gbc.gridx = 0; gbc.gridy = 4;
+        panel.add(btnZuta, gbc);
 
-		pnl_North.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 5));
+        gbc.gridx = 1;
+        panel.add(lblZuta, gbc);
 
-		JLabel lblNaslov = new JLabel("Zadatak 1");
-		lblNaslov.setHorizontalAlignment(SwingConstants.CENTER);
-		GridBagConstraints gbc_lblNaslov = new GridBagConstraints();
-		gbc_lblNaslov.gridwidth = 0;
-		gbc_lblNaslov.gridheight = 0;
-		gbc_lblNaslov.fill = GridBagConstraints.HORIZONTAL;
-		gbc_lblNaslov.gridx = 8;
-		gbc_lblNaslov.gridy = 0;
-		pnl_North.add(lblNaslov, gbc_lblNaslov);
+        gbc.gridx = 2; gbc.gridy = 0; gbc.gridheight = 5;
+        panel.add(new JScrollPane(colorList), gbc);
 
+        return panel;
+    }
 
-		pnl_North.add(lblNaslov);
+    private JPanel createSouthPanel() {
+        JPanel panel = new JPanel(new FlowLayout());
 
+        JButton btnInfo = new JButton("Klikni me");
+        btnInfo.addActionListener(e ->
+            JOptionPane.showMessageDialog(this, "Antistres dugme :)")
+        );
 
-	}
+        JButton btnDialog = new JButton("Dodaj boju");
+        btnDialog.addActionListener(e -> openColorDialog());
 
+        panel.add(btnInfo);
+        panel.add(btnDialog);
+        return panel;
+    }
 
+    private JToggleButton createColorToggleButton(String text, Color color) {
+        JToggleButton button = new JToggleButton(text);
+        button.setPreferredSize(new Dimension(80, 25));
+        colorGroup.add(button);
+
+        button.addActionListener(e -> {
+            colorListModel.addElement(text);
+            resetLabelColors();
+            getLabelByName(text).setForeground(color);
+        });
+
+        return button;
+    }
+
+    private JComboBox<String> createExtraColorsComboBox() {
+        JComboBox<String> combo = new JComboBox<>(new String[]{
+                "zelena", "narandzasta", "ljubicasta"
+        });
+
+        combo.addActionListener(e -> handleExtraColorSelection(combo));
+        return combo;
+    }
+
+    private JTextField createAddColorTextField() {
+        txtDodajBoju = new JTextField(10);
+        txtDodajBoju.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    colorListModel.addElement(txtDodajBoju.getText());
+                    txtDodajBoju.setText("");
+                }
+            }
+        });
+        return txtDodajBoju;
+    }
+
+    private void handleExtraColorSelection(JComboBox<String> combo) {
+        String color = combo.getSelectedItem().toString();
+        colorListModel.addElement(color);
+
+        if ("zelena".equals(color)) {
+            lblDodatneBoje.setForeground(Color.GREEN);
+        } else if ("narandzasta".equals(color)) {
+            lblDodatneBoje.setForeground(Color.ORANGE);
+        } else if ("ljubicasta".equals(color)) {
+            lblDodatneBoje.setForeground(Color.MAGENTA);
+        } else {
+            lblDodatneBoje.setForeground(Color.BLACK);
+        }
+    }
+
+    private void resetLabelColors() {
+        lblCrvena.setForeground(Color.BLACK);
+        lblPlava.setForeground(Color.BLACK);
+        lblZuta.setForeground(Color.BLACK);
+    }
+
+    private JLabel getLabelByName(String name) {
+        if ("Crvena".equals(name)) return lblCrvena;
+        if ("Plava".equals(name)) return lblPlava;
+        return lblZuta;
+    }
+
+    private void openColorDialog() {
+    	DlgTestBoja dialog = new DlgTestBoja();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+
+        if (!dialog.isOk) {
+            return;
+        }
+
+        String red   = dialog.txtCrvena.getText();
+        String green = dialog.txtZelena.getText();
+        String blue  = dialog.txtPlava.getText();
+
+        String colorText = red + " " + green + " " + blue;
+        colorListModel.addElement(colorText);
+
+        int r = Integer.parseInt(red);
+        int g = Integer.parseInt(green);
+        int b = Integer.parseInt(blue);
+
+        contentPane.setBackground(new Color(r, g, b));
+    }
+
+    public static void main(String[] args) {
+        EventQueue.invokeLater(() -> new FrmTest().setVisible(true));
+    }
 }
+

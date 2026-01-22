@@ -123,7 +123,7 @@ public class DlgCircle extends JDialog {
     }
 	
 	private void chooseInnerColor() {
-        innerColor = JColorChooser.showDialog(
+		innerColor = JColorChooser.showDialog(
                 this,
                 "Izaberite boju unutrašnjosti",
                 innerColor
@@ -236,7 +236,5 @@ public class DlgCircle extends JDialog {
 	public void setTxtRadius(JTextField txtRadius) {
 		this.txtRadius = txtRadius;
 	}
-	
-
 }
 

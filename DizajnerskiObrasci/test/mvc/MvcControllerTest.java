@@ -40,41 +40,29 @@ class MvcControllerTest {
         controller.registerObserver(observer);
     }
 
-    /* =========================
-     * BASIC COMMAND EXECUTION
-     * ========================= */
-
     @Test
     void executeRegularCommandShouldAddShape() {
-        Shape r = new Rectangle(new Point(10, 10), 20, 20, false, Color.BLACK, Color.RED);
+        Shape rectangle = new Rectangle(new Point(10, 10), 20, 20, false, Color.BLACK, Color.RED);
 
-        controller.executeRegularCommand(new DrawCommand(r, model));
+        controller.executeRegularCommand(new DrawCommand(rectangle, model));
 
         assertEquals(1, model.getShapes().size());
         assertTrue(observer.notified);
     }
 
-    /* =========================
-     * DRAWING – POINT
-     * ========================= */
-
     @Test
     void mouseClickedShouldDrawPoint() {
         frame.pointSelected.setSelected(true);
 
-        MouseEvent e = new MouseEvent(
+        MouseEvent event = new MouseEvent(
             frame.getView(), 0, 0, 0, 15, 15, 1, false
         );
 
-        controller.mouseClicked(e);
+        controller.mouseClicked(event);
 
         assertEquals(1, model.getShapes().size());
         assertTrue(model.getShape(0) instanceof Point);
     }
-
-    /* =========================
-     * DRAWING – LINE (2 clicks)
-     * ========================= */
 
     @Test
     void mouseClickedShouldDrawLineAfterTwoClicks() {
@@ -90,132 +78,111 @@ class MvcControllerTest {
         assertTrue(model.getShape(0) instanceof Line);
     }
 
-    /* =========================
-     * DRAWING – RECTANGLE
-     * ========================= */
-
     @Test
     void mouseClickedShouldDrawRectangle() {
         frame.rectangleSelected.setSelected(true);
 
-        MouseEvent e = new MouseEvent(
+        MouseEvent event = new MouseEvent(
             frame.getView(), 0, 0, 0, 20, 20, 1, false
         );
 
-        controller.mouseClicked(e);
+        controller.mouseClicked(event);
 
         assertEquals(1, model.getShapes().size());
         assertTrue(model.getShape(0) instanceof Rectangle);
     }
 
-    /* =========================
-     * DRAWING – CIRCLE
-     * ========================= */
-
     @Test
     void mouseClickedShouldDrawCircle() {
         frame.circleSelected.setSelected(true);
 
-        MouseEvent e = new MouseEvent(
+        MouseEvent event = new MouseEvent(
             frame.getView(), 0, 0, 0, 30, 30, 1, false
         );
 
-        controller.mouseClicked(e);
+        controller.mouseClicked(event);
 
         assertEquals(1, model.getShapes().size());
         assertTrue(model.getShape(0) instanceof Circle);
     }
 
-    /* =========================
-     * DRAWING – DONUT
-     * ========================= */
-
     @Test
     void mouseClickedShouldDrawDonut() {
         frame.donutSelected.setSelected(true);
 
-        MouseEvent e = new MouseEvent(
+        MouseEvent event = new MouseEvent(
             frame.getView(), 0, 0, 0, 40, 40, 1, false
         );
 
-        controller.mouseClicked(e);
+        controller.mouseClicked(event);
 
         assertEquals(1, model.getShapes().size());
         assertTrue(model.getShape(0) instanceof Donut);
     }
 
-    /* =========================
-     * DRAWING – HEXAGON
-     * ========================= */
-
     @Test
     void mouseClickedShouldDrawHexagon() {
         frame.hexSelected.setSelected(true);
 
-        MouseEvent e = new MouseEvent(
+        MouseEvent event = new MouseEvent(
             frame.getView(), 0, 0, 0, 60, 60, 1, false
         );
 
-        controller.mouseClicked(e);
+        controller.mouseClicked(event);
 
         assertEquals(1, model.getShapes().size());
         assertTrue(model.getShape(0) instanceof HexagonAdapter);
     }
 
-    /* =========================
-     * SELECTION
-     * ========================= */
-
     @Test
     void mouseClickedShouldSelectShape() {
-        Shape r = new Rectangle(new Point(0, 0), 50, 50, false, Color.BLACK, Color.RED);
-        model.addShape(r);
+        Shape rectangle = new Rectangle(new Point(0, 0), 50, 50, false, Color.BLACK, Color.RED);
+        model.addShape(rectangle);
 
         frame.selectSelected.setSelected(true);
 
-        MouseEvent e = new MouseEvent(
+        MouseEvent event = new MouseEvent(
             frame.getView(), 0, 0, 0, 10, 10, 1, false
         );
 
-        controller.mouseClicked(e);
+        controller.mouseClicked(event);
 
-        assertTrue(r.isSelected());
+        assertTrue(rectangle.isSelected());
     }
 
     @Test
     void mouseClickedOutsideShapeShouldUnselectAll() {
-        Shape r = new Rectangle(new Point(0, 0), 10, 10);
-        model.addShape(r);
-        r.setSelected(true);
+        Shape rectangle = new Rectangle(new Point(0, 0), 10, 10);
+        model.addShape(rectangle);
+        rectangle.setSelected(true);
 
         frame.selectSelected.setSelected(true);
 
-        MouseEvent e = new MouseEvent(
+        MouseEvent event = new MouseEvent(
             frame.getView(), 0, 0, 0, 200, 200, 1, false
         );
 
-        controller.mouseClicked(e);
+        controller.mouseClicked(event);
 
-        assertFalse(r.isSelected());
+        assertFalse(rectangle.isSelected());
     }
-
 
     @Test
     void editShouldDoNothingWhenNothingIsSelected() {
-        Shape r = new Rectangle(new Point(0, 0), 10, 10);
-        model.addShape(r);
+        Shape rectangle = new Rectangle(new Point(0, 0), 10, 10);
+        model.addShape(rectangle);
 
         controller.edit();
 
         assertEquals(1, model.getShapes().size());
-        assertFalse(r.isSelected());
+        assertFalse(rectangle.isSelected());
     }
 
     @Test
     void editPointShouldNotCrashWhenDialogIsCancelled() {
-        Point p = new Point(10, 10);
-        model.addShape(p);
-        p.setSelected(true);
+        Point point = new Point(10, 10);
+        model.addShape(point);
+        point.setSelected(true);
 
         assertDoesNotThrow(() -> controller.edit());
         assertEquals(1, model.getShapes().size());
@@ -223,9 +190,9 @@ class MvcControllerTest {
 
     @Test
     void editRectangleShouldNotCrashWhenDialogIsCancelled() {
-        Rectangle r = new Rectangle(new Point(0, 0), 10, 10);
-        model.addShape(r);
-        r.setSelected(true);
+        Rectangle rectangle = new Rectangle(new Point(0, 0), 10, 10);
+        model.addShape(rectangle);
+        rectangle.setSelected(true);
 
         assertDoesNotThrow(() -> controller.edit());
         assertEquals(1, model.getShapes().size());
@@ -233,9 +200,9 @@ class MvcControllerTest {
 
     @Test
     void editCircleShouldNotCrashWhenDialogIsCancelled() {
-        Circle c = new Circle(new Point(0, 0), 10);
-        model.addShape(c);
-        c.setSelected(true);
+        Circle circle = new Circle(new Point(0, 0), 10);
+        model.addShape(circle);
+        circle.setSelected(true);
 
         assertDoesNotThrow(() -> controller.edit());
         assertEquals(1, model.getShapes().size());
@@ -243,9 +210,9 @@ class MvcControllerTest {
 
     @Test
     void editDonutShouldNotCrashWhenDialogIsCancelled() {
-        Donut d = new Donut(new Point(0, 0), 20, 10);
-        model.addShape(d);
-        d.setSelected(true);
+        Donut donut = new Donut(new Point(0, 0), 20, 10);
+        model.addShape(donut);
+        donut.setSelected(true);
 
         assertDoesNotThrow(() -> controller.edit());
         assertEquals(1, model.getShapes().size());
@@ -262,6 +229,7 @@ class MvcControllerTest {
         assertEquals(1, model.getShapes().size());
         assertTrue(frame.getLogContainer().isEmpty());
     }
+    
     @Test
     void nextCommandShouldParseDrawLine() {
         controller.getFileContent().add(
@@ -273,24 +241,25 @@ class MvcControllerTest {
         assertEquals(1, model.getShapes().size());
         assertTrue(model.getShape(0) instanceof Line);
     }
+    
     @Test
     void nextCommandShouldParseShiftUp() {
-        Shape r1 = new Rectangle(new Point(0, 0), 10, 10);
-        Shape r2 = new Rectangle(new Point(20, 20), 10, 10);
+        Shape rectangle1 = new Rectangle(new Point(0, 0), 10, 10);
+        Shape rectangle2 = new Rectangle(new Point(20, 20), 10, 10);
 
-        model.addShape(r1);
-        model.addShape(r2);
+        model.addShape(rectangle1);
+        model.addShape(rectangle2);
 
         controller.getFileContent().add("1. Shift up from 1");
 
         controller.nextCommand();
 
-        assertEquals(r2, model.getShape(0));
+        assertEquals(rectangle2, model.getShape(0));
     }
     @Test
     void nextCommandShouldHandleUndo() {
-        Shape r = new Rectangle(new Point(0, 0), 10, 10);
-        controller.executeRegularCommand(new DrawCommand(r, model));
+        Shape rectangle = new Rectangle(new Point(0, 0), 10, 10);
+        controller.executeRegularCommand(new DrawCommand(rectangle, model));
 
         controller.getFileContent().add("1. Undo");
 
@@ -298,10 +267,11 @@ class MvcControllerTest {
 
         assertEquals(0, model.getShapes().size());
     }
+    
     @Test
     void nextCommandShouldHandleRedo() {
-        Shape r = new Rectangle(new Point(0, 0), 10, 10);
-        controller.executeRegularCommand(new DrawCommand(r, model));
+        Shape rectangle = new Rectangle(new Point(0, 0), 10, 10);
+        controller.executeRegularCommand(new DrawCommand(rectangle, model));
         controller.undo();
 
         controller.getFileContent().add("1. Redo");
@@ -310,15 +280,17 @@ class MvcControllerTest {
 
         assertEquals(1, model.getShapes().size());
     }
+    
     @Test
     void deleteShouldDoNothingWhenNothingSelected() {
-        Shape r = new Rectangle(new Point(0, 0), 10, 10);
-        model.addShape(r);
+        Shape rectangle = new Rectangle(new Point(0, 0), 10, 10);
+        model.addShape(rectangle);
 
         controller.delete();
 
         assertEquals(1, model.getShapes().size());
     }
+    
     @Test
     void notifyObserverShouldSendStateFlags() {
         controller.notifyObserver();
@@ -341,67 +313,62 @@ class MvcControllerTest {
         assertFalse(frame.getLogContainer().isEmpty());
     }
 
-
-    /* =========================
-     * SHIFT COMMANDS
-     * ========================= */
-
     @Test
     void shiftUpShouldMoveShapeUp() {
-        Shape r1 = new Rectangle(new Point(0, 0), 10, 10);
-        Shape r2 = new Rectangle(new Point(20, 20), 10, 10);
+        Shape rectangle1 = new Rectangle(new Point(0, 0), 10, 10);
+        Shape rectangle2 = new Rectangle(new Point(20, 20), 10, 10);
 
-        model.addShape(r1);
-        model.addShape(r2);
-        r2.setSelected(true);
+        model.addShape(rectangle1);
+        model.addShape(rectangle2);
+        rectangle2.setSelected(true);
 
         controller.shiftUp();
 
-        assertEquals(r2, model.getShape(0));
+        assertEquals(rectangle2, model.getShape(0));
     }
 
     @Test
     void shiftDownShouldMoveShapeDown() {
-        Shape r1 = new Rectangle(new Point(0, 0), 10, 10);
-        Shape r2 = new Rectangle(new Point(20, 20), 10, 10);
+        Shape rectangle1 = new Rectangle(new Point(0, 0), 10, 10);
+        Shape rectangle2 = new Rectangle(new Point(20, 20), 10, 10);
 
-        model.addShape(r1);
-        model.addShape(r2);
-        r1.setSelected(true);
+        model.addShape(rectangle1);
+        model.addShape(rectangle2);
+        rectangle1.setSelected(true);
 
         controller.shiftDown();
 
-        assertEquals(r1, model.getShape(1));
+        assertEquals(rectangle1, model.getShape(1));
     }
 
     @Test
     void shiftTopShouldMoveShapeToTop() {
-        Shape r1 = new Rectangle(new Point(0, 0), 10, 10);
-        Shape r2 = new Rectangle(new Point(20, 20), 10, 10);
-        Shape r3 = new Rectangle(new Point(40, 40), 10, 10);
+        Shape rectangle1 = new Rectangle(new Point(0, 0), 10, 10);
+        Shape rectangle2 = new Rectangle(new Point(20, 20), 10, 10);
+        Shape rectangle3 = new Rectangle(new Point(40, 40), 10, 10);
 
-        model.addShape(r1);
-        model.addShape(r2);
-        model.addShape(r3);
+        model.addShape(rectangle1);
+        model.addShape(rectangle2);
+        model.addShape(rectangle3);
 
-        r2.setSelected(true);
+        rectangle2.setSelected(true);
         controller.shiftTop();
 
-        assertEquals(r2, model.getShape(0));
+        assertEquals(rectangle2, model.getShape(0));
     }
 
     @Test
     void shiftBottomShouldMoveShapeToBottom() {
-        Shape r1 = new Rectangle(new Point(0, 0), 10, 10);
-        Shape r2 = new Rectangle(new Point(20, 20), 10, 10);
+        Shape rectangle1 = new Rectangle(new Point(0, 0), 10, 10);
+        Shape rectangle2 = new Rectangle(new Point(20, 20), 10, 10);
 
-        model.addShape(r1);
-        model.addShape(r2);
-        r1.setSelected(true);
+        model.addShape(rectangle1);
+        model.addShape(rectangle2);
+        rectangle1.setSelected(true);
 
         controller.shiftBottom();
 
-        assertEquals(r1, model.getShape(1));
+        assertEquals(rectangle1, model.getShape(1));
     }
 
     @Test
@@ -413,16 +380,16 @@ class MvcControllerTest {
     
     @Test
     void shiftTopShouldDoNothingIfAlreadyAtTop() {
-        Shape r1 = new Rectangle(new Point(0,0),10,10);
-        Shape r2 = new Rectangle(new Point(10,10),10,10);
+        Shape rectangle1 = new Rectangle(new Point(0,0),10,10);
+        Shape rectangle2 = new Rectangle(new Point(10,10),10,10);
 
-        model.addShape(r1);
-        model.addShape(r2);
+        model.addShape(rectangle1);
+        model.addShape(rectangle2);
 
-        r1.setSelected(true);
+        rectangle1.setSelected(true);
         controller.shiftTop();
 
-        assertEquals(r1, model.getShape(0));
+        assertEquals(rectangle1, model.getShape(0));
     }
     
     @Test
@@ -449,11 +416,11 @@ class MvcControllerTest {
     
     @Test
     void nextCommandShouldParseEditRectangle() {
-        Rectangle r = new Rectangle(
+        Rectangle rectangle = new Rectangle(
             new Point(0, 0), 10, 10, false, Color.BLACK, Color.WHITE
         );
-        r.setSelected(true);
-        model.addShape(r);
+        rectangle.setSelected(true);
+        model.addShape(rectangle);
 
         controller.getFileContent().add(
             "1. Edit Rectangle - 0,0,10,10,0,0 - 20,20,30,30,0,0"
@@ -468,9 +435,9 @@ class MvcControllerTest {
     
     @Test
     void nextCommandShouldParseEditCircle() {
-        Circle c = new Circle(new Point(10, 10), 10, false, Color.BLACK, Color.WHITE);
-        c.setSelected(true);
-        model.addShape(c);
+        Circle circle = new Circle(new Point(10, 10), 10, false, Color.BLACK, Color.WHITE);
+        circle.setSelected(true);
+        model.addShape(circle);
 
         controller.getFileContent().add(
             "1. Edit Circle - 10,10,10,0,0 - 20,20,15,0,0"
@@ -485,9 +452,9 @@ class MvcControllerTest {
     
     @Test
     void nextCommandShouldParseEditDonut() {
-        Donut d = new Donut(new Point(10, 10), 20, 10, false, Color.BLACK, Color.WHITE);
-        d.setSelected(true);
-        model.addShape(d);
+        Donut donut = new Donut(new Point(10, 10), 20, 10, false, Color.BLACK, Color.WHITE);
+        donut.setSelected(true);
+        model.addShape(donut);
 
         controller.getFileContent().add(
             "1. Edit Donut - 10,10,20,10,0,0 - 30,30,25,15,0,0"
@@ -502,12 +469,12 @@ class MvcControllerTest {
 
     @Test
     void nextCommandShouldParseEditHexagon() {
-        HexagonAdapter h = new HexagonAdapter();
-        h.setX(10);
-        h.setY(10);
-        h.setR(10);
-        h.setSelected(true);
-        model.addShape(h);
+        HexagonAdapter hexagon = new HexagonAdapter();
+        hexagon.setX(10);
+        hexagon.setY(10);
+        hexagon.setR(10);
+        hexagon.setSelected(true);
+        model.addShape(hexagon);
 
         controller.getFileContent().add(
             "1. Edit Hexagon - 10,10,10,0,0 - 20,20,15,0,0"
@@ -530,29 +497,21 @@ class MvcControllerTest {
         assertTrue(model.getShapes().isEmpty());
     }
 
-    /* =========================
-     * DELETE
-     * ========================= */
-
     @Test
     void deleteShouldRemoveSelectedShape() {
-        Shape r = new Rectangle(new Point(0, 0), 10, 10);
-        model.addShape(r);
-        r.setSelected(true);
+        Shape rectangle = new Rectangle(new Point(0, 0), 10, 10);
+        model.addShape(rectangle);
+        rectangle.setSelected(true);
 
         controller.delete();
 
         assertTrue(model.getShapes().isEmpty());
     }
 
-    /* =========================
-     * UNDO / REDO
-     * ========================= */
-
     @Test
     void undoShouldRemoveLastCommand() {
-        Shape r = new Rectangle(new Point(0, 0), 10, 10);
-        controller.executeRegularCommand(new DrawCommand(r, model));
+        Shape rectangle = new Rectangle(new Point(0, 0), 10, 10);
+        controller.executeRegularCommand(new DrawCommand(rectangle, model));
 
         controller.undo();
 
@@ -561,8 +520,8 @@ class MvcControllerTest {
 
     @Test
     void redoShouldRestoreUndo() {
-        Shape r = new Rectangle(new Point(0, 0), 10, 10);
-        controller.executeRegularCommand(new DrawCommand(r, model));
+        Shape rectangle = new Rectangle(new Point(0, 0), 10, 10);
+        controller.executeRegularCommand(new DrawCommand(rectangle, model));
 
         controller.undo();
         controller.redo();
@@ -572,46 +531,46 @@ class MvcControllerTest {
     
     @Test
     void undoAfterShiftShouldRestoreOrder() {
-        Shape r1 = new Rectangle(new Point(0,0),10,10);
-        Shape r2 = new Rectangle(new Point(10,10),10,10);
+        Shape rectangle1 = new Rectangle(new Point(0,0),10,10);
+        Shape rectangle2 = new Rectangle(new Point(10,10),10,10);
 
-        model.addShape(r1);
-        model.addShape(r2);
+        model.addShape(rectangle1);
+        model.addShape(rectangle2);
 
-        r2.setSelected(true);
+        rectangle2.setSelected(true);
         controller.shiftUp();
 
         controller.undo();
 
-        assertEquals(r1, model.getShape(0));
-        assertEquals(r2, model.getShape(1));
+        assertEquals(rectangle1, model.getShape(0));
+        assertEquals(rectangle2, model.getShape(1));
     }
     
     @Test
     void nextCommandShiftThenUndo() {
-        Shape r1 = new Rectangle(new Point(0,0),10,10);
-        Shape r2 = new Rectangle(new Point(10,10),10,10);
+        Shape rectangle1 = new Rectangle(new Point(0,0),10,10);
+        Shape rectangle2 = new Rectangle(new Point(10,10),10,10);
 
-        model.addShape(r1);
-        model.addShape(r2);
+        model.addShape(rectangle1);
+        model.addShape(rectangle2);
 
         controller.getFileContent().add("1. Shift up from 1");
         controller.nextCommand();
 
-        assertEquals(r2, model.getShape(0));
+        assertEquals(rectangle2, model.getShape(0));
 
         controller.undo();
-        assertEquals(r1, model.getShape(0));
+        assertEquals(rectangle1, model.getShape(0));
     }
 
 
     @Test
     void undoRedoMultipleCommands() {
-        Shape r1 = new Rectangle(new Point(0, 0), 10, 10);
-        Shape r2 = new Rectangle(new Point(20, 20), 10, 10);
+        Shape rectangle1 = new Rectangle(new Point(0, 0), 10, 10);
+        Shape rectangle2 = new Rectangle(new Point(20, 20), 10, 10);
 
-        controller.executeRegularCommand(new DrawCommand(r1, model));
-        controller.executeRegularCommand(new DrawCommand(r2, model));
+        controller.executeRegularCommand(new DrawCommand(rectangle1, model));
+        controller.executeRegularCommand(new DrawCommand(rectangle2, model));
 
         controller.undo();
         controller.undo();
@@ -622,19 +581,11 @@ class MvcControllerTest {
         assertEquals(2, model.getShapes().size());
     }
 
-    /* =========================
-     * OBSERVER
-     * ========================= */
-
     @Test
     void notifyObserverShouldNotify() {
         controller.notifyObserver();
         assertTrue(observer.notified);
     }
-
-    /* =========================
-     * TEST HELPERS
-     * ========================= */
 
     private static class TestObserver implements Observer {
         boolean notified = false;

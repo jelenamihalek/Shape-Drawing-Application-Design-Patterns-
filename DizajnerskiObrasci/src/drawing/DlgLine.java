@@ -178,7 +178,6 @@ public class DlgLine extends JDialog {
         );
     }
 
-
     public Line getLine() {
         return line;
     }

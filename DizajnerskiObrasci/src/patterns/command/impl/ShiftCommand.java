@@ -55,7 +55,7 @@ public class ShiftCommand implements Command {
 	            default:
 	                return;
 	        }
-
+	    	
 	        model.moveShape(oldIndex, newIndex);
 	}
 

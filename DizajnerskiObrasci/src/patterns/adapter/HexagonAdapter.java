@@ -109,9 +109,14 @@ public class HexagonAdapter extends SurfaceShape {
 	}
 	
 	public String toString() {
-		return String.format("%d,%d,%d,%d,%d", getX(), getY(),getR(), getColor().getRGB(),getInnerColor().getRGB());
+		return String.format(
+				"%d,%d,%d,%d,%d",
+				getX(),
+				getY(),
+				getR(), 
+				getColor().getRGB(),
+				getInnerColor().getRGB());
 	}
-	
 	
 	public Shape cloneIt() {
 		HexagonAdapter hex = new HexagonAdapter();
